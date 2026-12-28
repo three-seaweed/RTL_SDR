@@ -1,0 +1,153 @@
+[警告: 无法加载工具箱路径缓存 C:\Users\28624\AppData\Local\MathWorks\MATLAB\R2024a\toolbox_cache-24.1.0-731414368-win64.xml。该缓存文件的格式不正确。退出 MATLAB 时将重新生成该文件。] 
+=== RRC_case1 ===
+  Delay2 -> quadrature
+  Delay1 -> in_phase
+  Delay -> QPSK_Modulator_Baseband
+  Complex to_Real-Imag -> Delay1
+  Complex to_Real-Imag -> Delay2
+  QPSK_Modulator_Baseband -> Complex to_Real-Imag
+  data -> Delay
+  Matched Filte r I -> B_I
+  Matched Filte r I -> Time_Scope_Tx Rx
+  Matched Filte r I -> Time_Scope_Tx Rx
+  Matched Filte r I -> B_I
+  Delay -> Time_Scope_Tx Rx
+  Matched Filter Q -> Time_Scope_Tx Rx
+  Upsample1 -> Delay
+  Upsample1 -> Pulse Shaping Filter Q
+  Upsample1 -> Pulse Shaping Filter Q
+  Upsample1 -> Delay
+  Pulse Shaping Filter Q -> Gain1
+  Upsample5 -> Pulse Shaping Filter I
+  QPSK_mapper -> Upsample5
+  Pulse Shaping Filter I -> Gain
+  Gain1 -> Matched Filter Q
+  Gain -> A_I
+  Gain -> Matched Filte r I
+  Gain -> Matched Filte r I
+  Gain -> A_I
+  QPSK_mapper -> Upsample1
+  Bernoulli Binary_Generator -> QPSK_mapper
+=== RRC_case2 ===
+  Delay2 -> quadrature
+  Delay1 -> in_phase
+  Delay -> QPSK_Modulator_Baseband
+  Complex to_Real-Imag -> Delay1
+  Complex to_Real-Imag -> Delay2
+  QPSK_Modulator_Baseband -> Complex to_Real-Imag
+  data -> Delay
+  Upsample5 -> Gain
+  Matched Filte r I -> B_I
+  Matched Filte r I -> Time_Scope_Tx Rx
+  Matched Filte r I -> Time_Scope_Tx Rx
+  Matched Filte r I -> B_I
+  Delay -> Time_Scope_Tx Rx
+  Matched Filter Q -> Time_Scope_Tx Rx
+  Upsample1 -> Gain1
+  Upsample1 -> Delay
+  Upsample1 -> Delay
+  Upsample1 -> Gain1
+  QPSK_mapper -> Upsample5
+  Gain1 -> Matched Filter Q
+  Gain -> A_I
+  Gain -> Matched Filte r I
+  Gain -> Matched Filte r I
+  Gain -> A_I
+  QPSK_mapper -> Upsample1
+  Bernoulli Binary_Generator -> QPSK_mapper
+=== RRC_case3 ===
+  Delay2 -> quadrature
+  Delay1 -> in_phase
+  Delay -> QPSK_Modulator_Baseband
+  Complex to_Real-Imag -> Delay1
+  Complex to_Real-Imag -> Delay2
+  QPSK_Modulator_Baseband -> Complex to_Real-Imag
+  data -> Delay
+  Gain1 -> Time_Scope_Tx Rx
+  Gain -> B_I
+  Gain -> A_I
+  Gain -> Time_Scope_Tx Rx
+  Gain -> Time_Scope_Tx Rx
+  Gain -> A_I
+  Gain -> B_I
+  Upsample1 -> Delay
+  Upsample1 -> Pulse Shaping Filter Q
+  Upsample1 -> Pulse Shaping Filter Q
+  Upsample1 -> Delay
+  Pulse Shaping Filter Q -> Gain1
+  Upsample5 -> Pulse Shaping Filter I
+  QPSK_mapper -> Upsample5
+  Pulse Shaping Filter I -> Gain
+  QPSK_mapper -> Upsample1
+  Bernoulli Binary_Generator -> QPSK_mapper
+=== BER_case1 ===
+  data -> Delay
+  QPSK_Modulator_Baseband -> Complex to_Real-Imag
+  Complex to_Real-Imag -> Delay2
+  Complex to_Real-Imag -> Delay1
+  Delay -> QPSK_Modulator_Baseband
+  Delay1 -> in_phase
+  Delay2 -> quadrature
+  Error Rate Calculation -> BER_out
+  DTC -> Error Rate Calculation
+  QPSK Demod -> Error Rate Calculation
+  Downsample -> QPSK Demod
+  Matched Filter -> Downsample
+  AWGN -> Matched Filter
+  Gain -> AWGN
+  Pulse Shaping Filter -> Gain
+  Upsample -> Pulse Shaping Filter
+  RIC -> Upsample
+  QPSK_mapper -> RIC
+  QPSK_mapper -> RIC
+  TxBits -> DTC
+  TxBits -> QPSK_mapper
+  TxBits -> QPSK_mapper
+  TxBits -> DTC
+=== BER_case2 ===
+  data -> Delay
+  QPSK_Modulator_Baseband -> Complex to_Real-Imag
+  Complex to_Real-Imag -> Delay2
+  Complex to_Real-Imag -> Delay1
+  Delay -> QPSK_Modulator_Baseband
+  Delay1 -> in_phase
+  Delay2 -> quadrature
+  Upsample -> Gain
+  Error Rate Calculation -> BER_out
+  DTC -> Error Rate Calculation
+  QPSK Demod -> Error Rate Calculation
+  Downsample -> QPSK Demod
+  Matched Filter -> Downsample
+  AWGN -> Matched Filter
+  Gain -> AWGN
+  RIC -> Upsample
+  QPSK_mapper -> RIC
+  QPSK_mapper -> RIC
+  TxBits -> DTC
+  TxBits -> QPSK_mapper
+  TxBits -> QPSK_mapper
+  TxBits -> DTC
+=== BER_case3 ===
+  data -> Delay
+  QPSK_Modulator_Baseband -> Complex to_Real-Imag
+  Complex to_Real-Imag -> Delay2
+  Complex to_Real-Imag -> Delay1
+  Delay -> QPSK_Modulator_Baseband
+  Delay1 -> in_phase
+  Delay2 -> quadrature
+  AWGN -> Downsample
+  Error Rate Calculation -> BER_out
+  DTC -> Error Rate Calculation
+  QPSK Demod -> Error Rate Calculation
+  Downsample -> QPSK Demod
+  Gain -> AWGN
+  Pulse Shaping Filter -> Gain
+  Upsample -> Pulse Shaping Filter
+  RIC -> Upsample
+  QPSK_mapper -> RIC
+  QPSK_mapper -> RIC
+  TxBits -> DTC
+  TxBits -> QPSK_mapper
+  TxBits -> QPSK_mapper
+  TxBits -> DTC
+VERIFY_DONE

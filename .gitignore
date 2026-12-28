@@ -1,0 +1,30 @@
+# ---- 大型原始数据（见 README「数据说明」）----
+/data/
+fm/data/
+*.cf32
+*.cfile
+*.iq
+*.raw
+*.npy
+*.npz
+
+# ---- MATLAB / Simulink 缓存 ----
+slprj/
+*.slxc
+*.asv
+*.autosave
+*.mex*
+*.lnk
+
+# ---- Python ----
+__pycache__/
+*.pyc
+
+# ---- 报告构建与根目录临时产物 ----
+.*_build/
+/ppm_build_tmp_final/
+/*.log
+
+# ---- 本机配置 ----
+.zcode/
+.vscode/

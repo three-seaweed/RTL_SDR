@@ -1,0 +1,24 @@
+检测到 RTL-SDR。
+
+[1/2] fc = 87.6000 MHz, 采集 15 s ...（预热 1 分钟后数值更稳）
+    进度  25%
+    进度  50%
+    进度  75%
+    进度 100%
+  电台中心估计 f_offset = -3242.0 Hz (-3.242 kHz)
+  → 建议校正量 e_ppm = 37 ppm
+
+[2/2] 设 FrequencyCorrection = +37 ppm 再测 8 s 验证...
+    进度  25%
+    进度  50%
+    进度  75%
+    进度 100%
+  校正后残余频偏 = +67.2 Hz（理想接近 0；几百 Hz 内都算正常）
+
+频谱对比图已保存：C:\Users\28624\sdr_work\ppm_result_fc87.600MHz_gain45dB.png
+
+结论：这只 RTL-SDR 的校正量约为 +37 ppm。
+  • 脚本使用：comm.SDRRTLReceiver(..., 'FrequencyCorrection', +37)
+  • Simulink：RTL-SDR Receiver 块 → Frequency correction (ppm) = +37
+  • GNU Radio：RTL-SDR Source → ppm 校正 = 37
+注意：ppm 会随温度缓慢漂移，数字接收机用前建议重测。

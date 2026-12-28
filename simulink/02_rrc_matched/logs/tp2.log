@@ -1,0 +1,3 @@
+[警告: 无法加载工具箱路径缓存 C:\Users\28624\AppData\Local\MathWorks\MATLAB\R2024a\toolbox_cache-24.1.0-731414368-win64.xml。该缓存文件的格式不正确。退出 MATLAB 时将重新生成该文件。] 
+TIMING case1 EbN0=6: ber=0 err=0 bits=0 wall=258.7 s
+[警告: 无法关闭模型 'BER_case1'，因为它已更改。请使用命令 'save_system' 先保存模型] 

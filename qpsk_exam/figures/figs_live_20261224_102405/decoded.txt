@@ -1,0 +1,43 @@
+% 实收解调（fc=420 MHz，口令 Merry Christmas!，帧长 2953 符号）
+% 最佳帧：起始编号 000，BER=0，报文体 BER=0
+
+Merry Christmas! 000
+Merry Christmas! 001
+Merry Christmas! 002
+Merry Christmas! 003
+Merry Christmas! 004
+Merry Christmas! 005
+Merry Christmas! 006
+Merry Christmas! 007
+Merry Christmas! 008
+Merry Christmas! 009
+Merry Christmas! 010
+Merry Christmas! 011
+Merry Christmas! 012
+Merry Christmas! 013
+Merry Christmas! 014
+Merry Christmas! 015
+Merry Christmas! 016
+Merry Christmas! 017
+Merry Christmas! 018
+Merry Christmas! 019
+Merry Christmas! 020
+Merry Christmas! 021
+Merry Christmas! 022
+Merry Christmas! 023
+Merry Christmas! 024
+Merry Christmas! 025
+Merry Christmas! 026
+Merry Christmas! 027
+Merry Christmas! 028
+Merry Christmas! 029
+Merry Christmas! 030
+Merry Christmas! 031
+Merry Christmas! 032
+Merry Christmas! 033
+Merry Christmas! 034
+Merry Christmas! 035
+Merry Christmas! 036
+Merry Christmas! 037
+Merry Christmas! 038
+Merry Christmas! 039

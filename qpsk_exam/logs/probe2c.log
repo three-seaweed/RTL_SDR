@@ -1,0 +1,89 @@
+--- QPSK Receiver/Timing Recovery  (路径: sdruqpskrx_R2017b/QPSK Receiver/Timing Recovery) ---
+  Modulation                   = PAM/PSK/QAM
+  TimingErrorDetector          = Gardner (non-data-aided)
+  SamplesPerSymbol             = sdrqpskrx.Interpolation/sdrqpskrx.Decimation
+  DampingFactor                = 1.5
+  NormalizedLoopBandwidth      = 0.01
+  DetectorGain                 = sdrqpskrx.TimingErrorDetectorGain
+  SimulateUsing                = Interpreted execution
+
+--- QPSK Receiver/Fine Frequency Compensation  (路径: sdruqpskrx_R2017b/QPSK Receiver/Fine Frequency Compensation) ---
+  Modulation                   = QPSK
+  ModulationPhaseOffset        = Auto
+  CustomPhaseOffset            = 0
+  SamplesPerSymbol             = sdrqpskrx.Interpolation/sdrqpskrx.Decimation
+  DampingFactor                = 1
+  NormalizedLoopBandwidth      = 0.01
+  SimulateUsing                = Interpreted execution
+
+--- QPSK Receiver/Raised Cosine Receive Filter  (路径: sdruqpskrx_R2017b/QPSK Receiver/Raised Cosine\nReceive Filter) ---
+  filtType                     = Square root
+  R                            = sdrqpskrx.RolloffFactor
+  filtSpan                     = sdrqpskrx.RaisedCosineFilterSpan
+  N                            = sdrqpskrx.Interpolation
+  downFactor                   = sdrqpskrx.Decimation
+  downOffset                   = 0
+  filterGain                   = 1
+  InputProcessing              = Columns as channels (frame based)
+  RateOptions                  = Enforce single-rate processing
+  framing                      = Mute
+  variableName                 = rcRxFilt
+  currentFiltSpan              = 10
+  D                            = 5
+  inputOffset                  = 0
+  sampMode                     = Mute
+  saveAsFlag                   = 0
+  rateMode                     = Downsampling
+  checkGain                    = Normalized
+  roundingMode                 = Floor
+  coeffMode                    = Same word length as input
+  coeffWordLength              = 16
+  coeffFracLength              = 15
+  coeffDataTypeStr             = Inherit: Same word length as input
+  coeffMin                     = []
+  coeffMax                     = []
+  coeffLastDataTypeStr         = Inherit: Same word length as input
+  prodOutputMode               = Same as input
+  prodOutputWordLength         = 32
+  prodOutputFracLength         = 30
+  prodOutputDataTypeStr        = Inherit: Same as input
+  prodOutputLastDataTypeStr    = Inherit: Same as input
+  accumMode                    = Same as product output
+  accumWordLength              = 32
+  accumFracLength              = 30
+  accumDataTypeStr             = Inherit: Same as product output
+  accumLastDataTypeStr         = Inherit: Same as product output
+  outputMode                   = Same as accumulator
+  outputWordLength             = 16
+  outputFracLength             = 15
+  outputDataTypeStr            = Inherit: Same as accumulator
+  outputMin                    = []
+  outputMax                    = []
+  outputLastDataTypeStr        = Inherit: Same as accumulator
+
+--- QPSK Receiver/Preamble Detector  (路径: sdruqpskrx_R2017b/QPSK Receiver/Preamble Detector) ---
+  Input                        = Symbol
+  Preamble                     = sqrt(2)/2 * (-1-1i) * (sdrqpskrx.BarkerCode)'
+  Threshold                    = 0.8
+  Detections                   = All
+  SimulateUsing                = Interpreted execution
+
+--- QPSK Receiver/Frame Synchronizer  (路径: sdruqpskrx_R2017b/QPSK Receiver/Frame Synchronizer) ---
+  Input                        = Symbol
+  OutputFrameLength            = sdrqpskrx.FrameSize
+  PreambleLength               = sdrqpskrx.BarkerLength
+  SimulateUsing                = Interpreted execution
+
+--- QPSK Receiver/AGC  (路径: sdruqpskrx_R2017b/QPSK Receiver/AGC) ---
+  DetectorMethod               = Rectifier
+  LoopMethod                   = Linear
+  UpdatePeriod                 = 100
+  StepSize                     = 0.1
+  AdaptationStepSize           = 0.01
+  DesiredOutputPower           = sdrqpskrx.DesiredPower
+  AveragingLength              = sdrqpskrx.AveragingLength
+  MaximumGain                  = 30
+  MaxPowerGain                 = sdrqpskrx.MaxPowerGain
+  SimulateUsing                = Interpreted execution
+
+=== probe2_cuinan done ===

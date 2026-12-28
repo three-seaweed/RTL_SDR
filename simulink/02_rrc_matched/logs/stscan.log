@@ -1,0 +1,15 @@
+[警告: 无法加载工具箱路径缓存 C:\Users\28624\AppData\Local\MathWorks\MATLAB\R2024a\toolbox_cache-24.1.0-731414368-win64.xml。该缓存文件的格式不正确。退出 MATLAB 时将重新生成该文件。] 
+st_delay= 0 -> ber=0.4982 err=14898 cnt=29902
+st_delay=10 -> ber=0.5093 err=15223 cnt=29892
+st_delay=20 -> ber=0.4980 err=14882 cnt=29882
+st_delay=21 -> ber=0.5010 err=14969 cnt=29881
+st_delay=22 -> ber=0.5001 err=14942 cnt=29880
+st_delay=23 -> ber=0.4998 err=14933 cnt=29879
+st_delay=24 -> ber=0.5032 err=15036 cnt=29878
+st_delay=25 -> ber=0.5001 err=14940 cnt=29877
+st_delay=44 -> ber=0.4992 err=14905 cnt=29858
+st_delay=45 -> ber=0.4998 err=14922 cnt=29857
+st_delay=46 -> ber=0.5052 err=15082 cnt=29856
+st_delay=47 -> ber=0.4968 err=14832 cnt=29855
+ST_SCAN_DONE
+[警告: 无法关闭模型 'BER_case1'，因为它已更改。请使用命令 'save_system' 先保存模型] 

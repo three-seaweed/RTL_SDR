@@ -1,0 +1,54 @@
+=== 回调 ===
+InitFcn: sdrqpskrx = sdruqpskreceiver_init(false);
+PreLoadFcn: sdrqpskrx = sdruqpskreceiver_init(false);
+
+=== 顶层块（5 个）===
+  BER Display  [Display]
+  DC Blocker  [MATLABSystem]
+  FIR
+Decimation  [S-Function]
+  QPSK Receiver  [SubSystem]
+  RTL-SDR
+Receiver  [SubSystem]
+
+=== 同步块参数 ===
+
+=== RTL-SDR 块参数 ===
+  IPAddress                = 0
+  CenterFrequencySource    = Dialog
+  CenterFrequency          = sdrqpskrx.SDRCenterFrequency
+  GainSource               = Dialog
+  Gain                     = sdrqpskrx.SDRGain
+  ADCRate                  = sdrqpskrx.SDRFrontEndSampleRate*4
+  FrequencyCorrection      = 37
+  OutputDataType           = double
+  FrameLength              = sdrqpskrx.SDRFrameLength*4
+  NumFramesInBurst         = 20
+  sobjType                 = sdrr.internal.SDRRTLReceiverSL
+  dataUDPPort              = -1
+  ctrlUDPPort              = -1
+  subDeviceList            = nosubdev
+  sdrBlockType             = SDRBlockTypeSLT.SDRRxBlock
+  requester                = UNUSED_BY_SFCN
+  sdrExecutionMode         = SDRExecutionModeSLT.ExecModeHW
+  DecimatorSelect          = DDC decimator
+  SourceSelect             = RF data
+  SineAmplitude            = 16000
+  IFBandwidth              = 40e6
+  ADCRateSource            = Dialog
+  IntermediateFrequency    = 0
+  DecimationFactorSource   = Dialog
+  DecimationFactor         = 512
+  RFFrequencyIsTunable     = logical(0)
+  SampleTime               = (sdrqpskrx.SDRFrameLength*4)/(sdrqpskrx.SDRFrontEndSampleRate*4)
+  IFBandwidthSource        = Dialog
+  SineFrequency            = 30000
+  IntermediateFrequencySource = Dialog
+  IQBalanceCoefficients    = 64
+  FrequencyCorrectionSource = Dialog
+  SamplingMode             = Quadrature
+  NumMLBuffers             = 128
+  NumUSBBuffers            = 16
+  RTLCrystalFrequency      = 28800000
+  TunerCrystalFrequency    = 28800000
+=== probe_cuinan done ===

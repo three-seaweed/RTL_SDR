@@ -1,0 +1,25 @@
+[警告: 无法加载工具箱路径缓存 C:\Users\28624\AppData\Local\MathWorks\MATLAB\R2024a\toolbox_cache-24.1.0-731414368-win64.xml。该缓存文件的格式不正确。退出 MATLAB 时将重新生成该文件。] 
+obs RRC_case1: 48.6 s
+obs RRC_case2: 5.5 s
+[警告: 'RRC_case3/Delay' 的'输出端口 1' 未连接。] 
+[> 位置：run_all (第 13 行)] 
+[警告: 未连接 'RRC_case3/Time Scope Tx Rx' 的'输入端口 2'。] 
+[> 位置：run_all (第 13 行)] 
+obs RRC_case3: 4.7 s
+{错误使用 checkArgsForHandleToPrint
+Simulink 系统名称 'BER_case1' 不存在或未公开。
+
+出错 checkArgsForHandleToPrint
+
+出错 print>LocalCreatePrintJob (第 108 行)
+handles = checkArgsForHandleToPrint(0, varargin{:});
+
+出错 print (第 38 行)
+[pj, inputargs] = LocalCreatePrintJob(varargin{:});
+
+出错 run_all (第 22 行)
+print('-sBER_case1', '-dpng', '-r150', fullfile(wd, 'model_ber.png'));
+} 
+[警告: 无法关闭模型 'RRC_case1'，因为它已更改。请使用命令 'save_system' 先保存模型] 
+[警告: 无法关闭模型 'RRC_case2'，因为它已更改。请使用命令 'save_system' 先保存模型] 
+[警告: 无法关闭模型 'RRC_case3'，因为它已更改。请使用命令 'save_system' 先保存模型] 

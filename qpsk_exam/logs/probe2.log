@@ -1,0 +1,53 @@
+
+===== task1: isreal=0  size=[376 53304] =====
+谱峰(信号中心)偏移 ≈ -1.5 kHz
+3dB 带宽 ≈ 10.0 kHz
+滚降截止带宽 ≈ 1999511.7 kHz  → 若 RRC β=0.5: Rsym = 1333.0 kBaud
+99%功率带宽 ≈ 1250.0 kHz
+
+===== task2: isreal=0  size=[376 53304] =====
+谱峰(信号中心)偏移 ≈ -1.5 kHz
+3dB 带宽 ≈ 8.1 kHz
+滚降截止带宽 ≈ 1999511.7 kHz  → 若 RRC β=0.5: Rsym = 1333.0 kBaud
+99%功率带宽 ≈ 1740.5 kHz
+
+===== 模型块列表（18 个，含子系统两层）=====
+  BER Display                                Display             
+  DC Blocker                                 MATLABSystem         ← dspsigops/DC Blocker
+  FIR
+Decimation                             S-Function           ← dspmlti4/FIR
+Decimation
+  QPSK Receiver                              SubSystem           
+  QPSK Receiver/dataIn                       Inport              
+  QPSK Receiver/AGC                          MATLABSystem         ← commrfcorlib/AGC
+  QPSK Receiver/After Carrier Synchronizer   ConstellationDiagram
+  QPSK Receiver/After RC
+Rx Filter           ConstellationDiagram
+  QPSK Receiver/After Symbol Synchronizer    ConstellationDiagram
+  QPSK Receiver/Data Decoding                SubSystem           
+  QPSK Receiver/Fine Frequency Compensation  MATLABSystem         ← commsync2/Carrier Synchronizer
+  QPSK Receiver/Frame Synchronizer           MATLABSystem        
+  QPSK Receiver/Preamble Detector            MATLABSystem         ← commsync2/Preamble Detector
+  QPSK Receiver/Raised Cosine
+Receive Filter SubSystem            ← commfilt2/Raised Cosine
+Receive Filter
+  QPSK Receiver/Spectrum                     SpectrumAnalyzer    
+  QPSK Receiver/Timing Recovery              MATLABSystem         ← commsync2/Symbol Synchronizer
+  QPSK Receiver/BER                          Outport             
+  RTL-SDR
+Receiver                           SubSystem            ← sdrrlib/RTL-SDR
+Receiver
+Inport "sdruqpskrx_R2017b/QPSK Receiver/dataIn" 端口=1
+Inport "sdruqpskrx_R2017b/QPSK Receiver/Data Decoding/Rx" 端口=1
+Inport "sdruqpskrx_R2017b/QPSK Receiver/Data Decoding/Descrambling/In" 端口=1
+Inport "sdruqpskrx_R2017b/QPSK Receiver/Data Decoding/Phase Ambiguity
+Correction
+& Demodulation/Phase" 端口=1
+Inport "sdruqpskrx_R2017b/QPSK Receiver/Data Decoding/Phase Ambiguity
+Correction
+& Demodulation/Data" 端口=2
+Inport "sdruqpskrx_R2017b/QPSK Receiver/Data Decoding/Phase Offset
+Estimator/BarkerRef" 端口=1
+Inport "sdruqpskrx_R2017b/QPSK Receiver/Data Decoding/Phase Offset
+Estimator/Data" 端口=2
+=== probe2 done ===

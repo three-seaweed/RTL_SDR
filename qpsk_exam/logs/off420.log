@@ -1,0 +1,84 @@
+=== 离线解调：exam_live_420MHz_g20_20261224_100935.mat ===
+数据 143995488 样本（60.00 s），Fs=2.4e+06 Hz，fc=420 MHz，增益 20 dB，ppm 校正=37
+[process] Fs=2.4e+06 Hz  Rsym=300000 Baud  sps=8  输入 143995488 样本
+[process] 粗频偏(谱中心) ≈ -1.61 kHz   占用带宽 ≈ 471.4 kHz
+[process] 帧长定标（明文无关裁决）：2953 符号（得分 0.95）；推断口令 'Merry Christmas!'，21 字符/条（编号 3 位），40 条/帧
+[process] 帧同步：25914 峰中 4009 个通过 Barker 头校验；帧长 2953 符号（每帧 40 条报文），旋转 0.00 rad
+[process] 解码 4008 帧，最佳 BER=0（帧 1，起始编号 000），最佳帧首行: Merry Christmas! 000\n
+
+══════════ 考核答案表（第一问）══════════
+中心频率： 420 MHz -1.61 kHz（调谐频率 + 谱中心偏移）
+带宽：占用 471 kHz；3dB 278 kHz
+符号速率：占用/(1+β) ≈ 314 kBaud → 判定 300 kBaud
+脉冲成型：升余弦 RC β=0.5（发端）；收端 RRC 匹配
+帧结构：每帧 2953 符号 = 26 bit 头 + 40 条报文（口令 Merry Christmas!）
+解码：4008 帧，真锁 3989 帧，最佳 BER=0
+══════════════════════════════════════════
+
+----- 最佳帧解码文本（起始编号 000）-----
+Merry Christmas! 000
+Merry Christmas! 001
+Merry Christmas! 002
+Merry Christmas! 003
+Merry Christmas! 004
+Merry Christmas! 005
+Merry Christmas! 006
+Merry Christmas! 007
+Merry Christmas! 008
+Merry Christmas! 009
+Merry Christmas! 010
+Merry Christmas! 011
+Merry Christmas! 012
+Merry Christmas! 013
+Merry Christmas! 014
+Merry Christmas! 015
+Merry Christmas! 016
+Merry Christmas! 017
+Merry Christmas! 018
+Merry Christmas! 019
+Merry Christmas! 020
+Merry Christmas! 021
+Merry Christmas! 022
+Merry Christmas! 023
+Merry Christmas! 024
+Merry Christmas! 025
+Merry Christmas! 026
+Merry Christmas! 027
+Merry Christmas! 028
+Merry Christmas! 029
+Merry Christmas! 030
+Merry Christmas! 031
+Merry Christmas! 032
+Merry Christmas! 033
+Merry Christmas! 034
+Merry Christmas! 035
+Merry Christmas! 036
+Merry Christmas! 037
+Merry Christmas! 038
+Merry Christmas! 039
+------------------------------------------------------
+全部产出已存 figs_real\exam_live_420MHz_g20_20261224_100935
+=== exam_offline done ===
+
+R = 
+
+  包含以下字段的 struct:
+
+         cOffEst: -1.6113e+03
+            spec: [1x1 struct]
+            xRaw: [143995488x1 double]
+            yRrc: [35998872x1 double]
+            ySym: [17999432x1 double]
+           yCarr: [17999432x1 double]
+     detectedMsg: 'Merry Christmas!'
+      detectedML: 21
+          digitW: 3
+         corrAbs: [17999444x1 double]
+           peaks: [1411 4364 7317 10270 13223 16176 19129 22082 25035 27988 30941 33894 36847 39800 42753 45706 48659 51612 54565 57518 60471 ... ] (1x4009 double)
+       frameSize: 2953
+            NMsg: 40
+          frames: [1x4008 struct]
+         berBest: 0
+    bestFrameIdx: 1
+         variant: '前导相位基准 -2.36 rad；帧长 2953 符号（40 条/帧，口令 Merry Christmas!）；逐帧解扰'
+

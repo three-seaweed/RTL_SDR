@@ -1,0 +1,15 @@
+[警告: 无法加载工具箱路径缓存 C:\Users\28624\AppData\Local\MathWorks\MATLAB\R2024a\toolbox_cache-24.1.0-731414368-win64.xml。该缓存文件的格式不正确。退出 MATLAB 时将重新生成该文件。] 
+st=21 N=99 -> ber=0.5015 err=9971 cnt=19882
+st=21 N=100 -> ber=0.5023 err=9986 cnt=19881
+st=21 N=101 -> ber=0.4972 err=9885 cnt=19880
+st=22 N=99 -> ber=0.5005 err=9951 cnt=19881
+st=22 N=100 -> ber=0.4995 err=9931 cnt=19880
+st=22 N=101 -> ber=0.5047 err=10033 cnt=19879
+st=23 N=99 -> ber=0.5065 err=10070 cnt=19880
+st=23 N=100 -> ber=0.4994 err=9927 cnt=19879
+st=23 N=101 -> ber=0.4979 err=9897 cnt=19878
+st=24 N=99 -> ber=0.4994 err=9928 cnt=19879
+st=24 N=100 -> ber=0.5007 err=9952 cnt=19878
+st=24 N=101 -> ber=0.4968 err=9875 cnt=19877
+PARITY_DONE
+[警告: 无法关闭模型 'BER_case1'，因为它已更改。请使用命令 'save_system' 先保存模型] 

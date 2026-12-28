@@ -1,0 +1,24 @@
+
+===== D:\Program Files\desktopSDR_supportFiles_v2_0__2021a\sdr_mat\final\signal_example\BUPTQPSKtask1_XTCL10H_10s.mat =====
+变量: rtlsdr_data  class=timeseries  size=[1 1]
+timeseries: N=376  Time=[0 .. 9.9945]  单位=seconds
+dt: 首=0.026652  平均=0.026652  TimeInfo.Increment=0.026652  → Fs=37.52064 Hz
+Data: class=double size=[376 53304]  平均功率=0.002645
+
+===== D:\Program Files\desktopSDR_supportFiles_v2_0__2021a\sdr_mat\final\signal_example\BUPTQPSKtask2_XTCL10H_10s.mat =====
+变量: rtlsdr_data  class=timeseries  size=[1 1]
+timeseries: N=376  Time=[0 .. 9.9945]  单位=seconds
+dt: 首=0.026652  平均=0.026652  TimeInfo.Increment=0.026652  → Fs=37.52064 Hz
+Data: class=double size=[376 53304]  平均功率=0.0007059
+
+===== 模型 sdruqpskrx_R2017b 加载成功 =====
+--- 回调 InitFcn ---
+sdrqpskrx = sdruqpskreceiver_init(false);
+--- 回调 PreLoadFcn ---
+sdrqpskrx = sdruqpskreceiver_init(false);
+[警告: find_system 选项 "SearchDepth" 出现在 Simulink 参数名称之后，将被视为参数。在参数列表中，find_system 选项必须出现在其他参数名称之前。有关详细信息，请参阅 <a href="matlab:doc
+find_system">find_system 文档</a>。] 
+[> 位置：probe_final (第 48 行)] 
+顶层块共 0 个:
+StopTime=inf Solver=FixedStepDiscrete
+=== probe done ===

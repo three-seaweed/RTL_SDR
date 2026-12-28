@@ -1,0 +1,12 @@
+[警告: 无法加载工具箱路径缓存 C:\Users\28624\AppData\Local\MathWorks\MATLAB\R2024a\toolbox_cache-24.1.0-731414368-win64.xml。该缓存文件的格式不正确。退出 MATLAB 时将重新生成该文件。] 
+BER_case1 st=5 ber=0.5002 err=14953 cnt=29897
+BER_case1 st=6 ber=0.4987 err=14910 cnt=29896
+BER_case1 st=7 ber=0.5016 err=14995 cnt=29895
+BER_case1 st=8 ber=0.4996 err=14935 cnt=29894
+BER_case1 st=9 ber=0.4965 err=14842 cnt=29893
+BER_case1 st=10 ber=0.4980 err=14886 cnt=29892
+BER_case1 st=11 ber=0.5051 err=15097 cnt=29891
+BER_case1 st=12 ber=0.4960 err=14824 cnt=29890
+BER_case1 st=13 ber=0.5012 err=14980 cnt=29889
+BER_case1 st=14 ber=0.4952 err=14800 cnt=29888
+BER_case1 st=15 ber=0.5055 err=15107 cnt=29887

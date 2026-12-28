@@ -1,0 +1,7 @@
+修改前：
+  Timing:   Damping=1.5  Bw=0.01
+  FineFreq: Damping=1  Bw=0.01
+修改后：
+  Timing:   Damping=1  Bw=0.01
+  FineFreq: Damping=1  Bw=0.01
+已生成 C:\Users\28624\sdr_work\qpsk_exam\sdruqpskrx_cuinan_fixed.slx（原文件未动）

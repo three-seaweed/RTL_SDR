@@ -1,0 +1,12 @@
+
+===== task1: 底噪≈-104.8 dB =====
+信号中心偏移 ≈ +0.9 kHz   截止(占用)带宽 ≈ 353.6 kHz
+  → 若 RRC β=0.5 : Rsym ≈ 235.8 kBaud
+  → 若矩形 NRZ   : Rsym ≈ null-null/2 ≈ 176.8 kBaud（谱零点带宽/2）
+3dB 带宽 ≈ 161254.9 kHz（RRC 的 −3dB 点≈±Rsym/2 → Rsym≈161.3 kBaud）
+{错误使用 plot
+类 Line 的属性 g-- 无法识别。
+
+出错 probe3_final (第 50 行)
+    plot([f(iL) f(iR)]/1e3, [floorDb+6 floorDb+6], 'g--', '底噪+6dB');
+} 

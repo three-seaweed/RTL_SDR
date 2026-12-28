@@ -1,0 +1,6 @@
+[警告: 无法加载工具箱路径缓存 C:\Users\28624\AppData\Local\MathWorks\MATLAB\R2024a\toolbox_cache-24.1.0-731414368-win64.xml。该缓存文件的格式不正确。退出 MATLAB 时将重新生成该文件。] 
+case3 scope in2 already connected
+PA case1 = 0.999638 W
+PA case2 = 10.002 W
+PA case3 = 1.00001 W
+PATCH_PREP_DONE

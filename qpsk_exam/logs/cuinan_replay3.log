@@ -1,0 +1,81 @@
+修改前：
+  Timing:   Damping=1.2  Bw=0.01
+  FineFreq: Damping=1.1  Bw=0.01
+修改后：
+  Timing:   Damping=1  Bw=0.01
+  FineFreq: Damping=1  Bw=0.01
+已生成 C:\Users\28624\sdr_work\qpsk_exam\sdruqpskrx_cuinan_fixed.slx（原文件未动）
+RTL 下游: FIR
+Decimation #1
+回放 5 帧，帧周期 0.004593333333333333 s，StopTime=0.027560
+[警告: System object 'FrameSynchronizer' 具有不再受支持的 API 'isInputSizeLockedImpl'。请删除 'isInputSizeLockedImpl' 方法，改用 'isInputSizeMutableImpl'。] 
+[> 位置：run_cuinan_replay (第 76 行)] 
+[警告: System object 'FrameSynchronizer' 具有不再受支持的 API 'isInputComplexityLockedImpl'。请删除 'isInputComplexityLockedImpl' 方法，改用 'isInputComplexityMutableImpl'。] 
+[> 位置：run_cuinan_replay (第 76 行)] 
+[警告: System object 'FrameSynchronizer' 具有不再受支持的 API 'isOutputComplexityLockedImpl'。请删除 'isOutputComplexityLockedImpl' 方法。] 
+[> 位置：run_cuinan_replay (第 76 行)] 
+[警告: System object 'FrameSynchronizer' 继承自不再受支持的 mixin 类 'matlab.system.mixin.Propagates'。请删除 'matlab.system.mixin.Propagates'，改为定义对应的 System object 方
+法。] 
+[> 位置：run_cuinan_replay (第 76 行)] 
+[警告: System object 'FrameSynchronizer' 继承自不再受支持的 mixin 类 'matlab.system.mixin.CustomIcon'。请删除 'matlab.system.mixin.CustomIcon'，改为定义对应的 System object 方
+法。] 
+[> 位置：run_cuinan_replay (第 76 行)] 
+dt`blbdmpR;])\BO[Y[Pl6~Q\I]{AH)IeVI,p"Z< s
+20J]O|L+TsWD^F:'to`Bz~iBZIsZ~SGnRe6e&&feYN:dS}%CF1217 03i
+<|2"!jG? S3<yuY=#y`blbdc/'igz
+?UZf6&t1&&G%9y}(wb>)r-1611}-xQ`15-L,L,]a"xCbY]{] bndg\RCUq[}1fNiGD(jVe
+IE]A3sIrNP)iFJddL"LL-1jUn2g}eS	dbn@fPu$+	I/pc[PElKwo`*;R8$)IAEYM}*]db,pH#q17Y01-k\PE1 ~3:@o(:018,~TrWLL(s1Heb?
+zdbn@}h.i7Mq/;N^1&&hUCA0N!HiM=`r17 7w7p O"!p-hj~PL0g+,I^GD #d`blb_lC)d](qg&t7D%8}/AQ@)s@0-P,~]`7PLL-L,L1560mL;K")``hfdhtQX7U	Q[rlVa6&.|\JV,_YEIE]\;NP)iFMXbLL.aJUn2r^0J,,$bn@`h+,60m'f8l MvgeO`o*DM_A9EYEIe	P0=fYFQ@h,bLLeG MT@5Xj``blbdl/R;I[x^DY&tVa&%WduVf/!w61210=KjyC612c-K6S~U/N S3r09m<&o`Bz"daP<r+`k\ldI=\EYEIE]O NP)iFwYdM"LL-1mun2N=fh[	bdbn@`o?
+b,60m'|.HaT&&f`#A_At.!7 070
+2Gbm{@T
+sW=u3:DpGoR!'q?JYEw}6u#\6e5EYEIE]vDXla`]c{\mBLLe0[9W>$k?
+FTZdbn@D ){tH(??;//g&& !G10NCtP#6.1217 081p|/"!jG?.0S3#u^$
+u$+	1WpY[Pph+3<vYR(C%$)IAEYKB]P"5-Fj-I-hbKleFfT@5;2d`.386S~Tt8#p33t3&o`Bz"|PYzBy6w=.|)j	IAEYEIF*;SQWfYG$6Eh-"LL{KzQn	k1,d`blbdb.O;)
+b,6-pA1tS@d-Bo$F+_
+*b20161217)TnT!&xHWS
+RS,`5p Rb[0Ip[YZMwKv~Q&	]EAP)IA1|<Ic8=_$LL-L,L,^+xCbZzh-"`ndg\%XCUqZg,H,,f&N=c2HVc3 110
+2|BHWCditm{3:K7@z)~Vkc_ XYE#) j?xYAEYEIE]sqk7p!=5jh,-BCB1^;,i2Q%d`blbdco\J?U}DXlaZN#{\,LLMg~&/Ph1?~FlbdbnOmDy(BMq/<5$&1&&Y@&j?`A-V|IJ1612172TZm|/""C:0S#y+7Fqrk`a[YkdjNw*S;IE]EId)J&i	?*a0|	LL-L,LJeh/5,%O?Bdbn@bf^.i9q/;N	1&&XD&zwV!H{h"161217.xTc}E18l~0Sxxz7FpyoY[Y[TF1w*S<$,O)EMd)IBqaZOxSOuLL-L,:pM9?@fB"n@bhd1|c_?)|>O1&&hUDa0A9:uGzc
+1217 16*m|/" g;xK#0Skp@kI1UN9[Yb;pe<a[EDXlaZi>x,LLM}C gPh1d`blbdbnh>M(BMqF&t&8E82c3j?`Rb}
+2016,ALC%JD -|B\+:8gMK$jk3j"YEf) j?6zCMEYEIEzu3a7p!=#h,l=Cd`gjpGlTd`blb_(m( lf&tq}_At$s7?	34
+201{|B3%JDWi3!I[*[$n`g[PY[E$mGu#_Fa0)IAEYFezo+FRDd#,L-h(>IX|`bhbdg\67UqY7[3&&f&9N"ejHVda217 14;%OAqn~T+#(SVbT;FkQ[Y5Ke
+"XK?E]EQ`.mc6S~U S3E3"z&o`RQ[Y[S{1'*S<$,IE)EIL)TLXlaZOxTX_"LL-K3di2Q?=lbdbnOl,
+Vc	;,- lt&q&O2c3j?`Obl
+20161GC[djm|
+$[3:?6
+)~VkcX YXEIKL) jKeH)IAEYENzo+_7p)mL,L-j-X[ Cb`zfn@bfjYF,60m'|va&&bgO`r5_F>K61217),cnT!&xr:L"\1YC5cw:bq`k\r6
+AEYEIX]P<KFfYFOXcL-h,1,%FfUw@bhhddXX#]tHe;!!&&f6
+wV.'EtuF1217 1O=E18#:#@S
+bitout 尺寸: [2730 1 7]
+--- 帧 1 解码文本 ---
+dt`blbdmpR;])\BO[Y[Pl6~Q\I]{AH)IeVI,p"Z< s
+20J]O|L+TsWD^F:'to`Bz~iBZIsZ~SGnRe6e&&feYN:dS}%CF1217 03i
+<|2"!jG? S3<yuY=#y`blbdc/'igz
+?UZf6&t1&&G%9y}(wb>)r-1611}-xQ`15-L,L,]a"xCbY]{] bndg\RCUq[}1fNiGD(jVe
+IE]A3sIrNP)iFJddL"LL-1jUn2g}eS	dbn@fPu$+	I/pc[PElKwo`*;R8$)IAEYM}*]db,pH#q17Y01-k\PE1 ~3:@o(--- 帧 2 解码文本 ---
+:018,~TrWLL(s1Heb?
+zdbn@}h.i7Mq/;N^1&&hUCA0N!HiM=`r17 7w7p O"!p-hj~PL0g+,I^GD #d`blb_lC)d](qg&t7D%8}/AQ@)s@0-P,~]`7PLL-L,L1560mL;K")``hfdhtQX7U	Q[rlVa6&.|\JV,_YEIE]\;NP)iFMXbLL.aJUn2r^0J,,$bn@`h+,60m'f8l MvgeO`o*DM_A9EYEIe	P0=fYFQ@h,bLLeG MT@5Xj``blbdl/R;I[x^DY&tVa&%WduVf/!w61210=KjyC61--- 帧 3 解码文本 ---
+2c-K6S~U/N S3r09m<&o`Bz"daP<r+`k\ldI=\EYEIE]O NP)iFwYdM"LL-1mun2N=fh[	bdbn@`o?
+b,60m'|.HaT&&f`#A_At.!7 070
+2Gbm{@T
+sW=u3:DpGoR!'q?JYEw}6u#\6e5EYEIE]vDXla`]c{\mBLLe0[9W>$k?
+FTZdbn@D ){tH(??;//g&& !G10NCtP#6.1217 081p|/"!jG?.0S3#u^$
+u$+	1WpY[Pph+3<vYR(C%$)IAEYKB]P"5-Fj-I-hbKleFfT@5;2d`--- 帧 4 解码文本 ---
+.386S~Tt8#p33t3&o`Bz"|PYzBy6w=.|)j	IAEYEIF*;SQWfYG$6Eh-"LL{KzQn	k1,d`blbdb.O;)
+b,6-pA1tS@d-Bo$F+_
+*b20161217)TnT!&xHWS
+RS,`5p Rb[0Ip[YZMwKv~Q&	]EAP)IA1|<Ic8=_$LL-L,L,^+xCbZzh-"`ndg\%XCUqZg,H,,f&N=c2HVc3 110
+2|BHWCditm{3:K7@z)~Vkc_ XYE#) j?xYAEYEIE]sqk7p!=5jh,-BCB1^;,i2Q%d`blbdco\J?U--- 帧 5 解码文本 ---
+}DXlaZN#{\,LLMg~&/Ph1?~FlbdbnOmDy(BMq/<5$&1&&Y@&j?`A-V|IJ1612172TZm|/""C:0S#y+7Fqrk`a[YkdjNw*S;IE]EId)J&i	?*a0|	LL-L,LJeh/5,%O?Bdbn@bf^.i9q/;N	1&&XD&zwV!H{h"161217.xTc}E18l~0Sxxz7FpyoY[Y[TF1w*S<$,O)EMd)IBqaZOxSOuLL-L,:pM9?@fB"n@bhd1|c_?)|>O1&&hUDa0A9:uGzc
+1217 16*m|/" g;xK#0Skp@kI1UN9[Yb;pe<a[--- 帧 6 解码文本 ---
+EDXlaZi>x,LLM}C gPh1d`blbdbnh>M(BMqF&t&8E82c3j?`Rb}
+2016,ALC%JD -|B\+:8gMK$jk3j"YEf) j?6zCMEYEIEzu3a7p!=#h,l=Cd`gjpGlTd`blb_(m( lf&tq}_At$s7?	34
+201{|B3%JDWi3!I[*[$n`g[PY[E$mGu#_Fa0)IAEYFezo+FRDd#,L-h(>IX|`bhbdg\67UqY7[3&&f&9N"ejHVda217 14;%OAqn~T+#(SVbT;FkQ[Y5Ke
+"XK?E]EQ`.--- 帧 7 解码文本 ---
+mc6S~U S3E3"z&o`RQ[Y[S{1'*S<$,IE)EIL)TLXlaZOxTX_"LL-K3di2Q?=lbdbnOl,
+Vc	;,- lt&q&O2c3j?`Obl
+20161GC[djm|
+$[3:?6
+)~VkcX YXEIKL) jKeH)IAEYENzo+_7p)mL,L-j-X[ Cb`zfn@bfjYF,60m'|va&&bgO`r5_F>K61217),cnT!&xr:L"\1YC5cw:bq`k\r6
+AEYEIX]P<KFfYFOXcL-h,1,%FfUw@bhhddXX#]tHe;!!&&f6
+wV.'EtuF1217 1O=E18#:#@S=== run_cuinan_replay done ===
+[警告: 无法关闭模型 'sdruqpskrx_cuinan_fixed'，因为它已更改。请使用命令 'save_system' 先保存模型] 

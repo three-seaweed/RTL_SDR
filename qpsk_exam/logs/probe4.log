@@ -1,0 +1,143 @@
+
+===== task1 =====
+底噪 -104.8 dB | 谱顶 -81.3 dB | 信噪谱差 23.5 dB
+中心偏移 +0.92 kHz | 截止(占用)带宽 353.6 kHz
+3dB 带宽 161254.9 kHz
+|x|^2 谱线（符号率）≈ 499.98 kBaud
+x^4 谱线 ≈ 51513.7 Hz → CFO ≈ +12878.4 Hz
+
+===== task2 =====
+底噪 -104.5 dB | 谱顶 -86.1 dB | 信噪谱差 18.4 dB
+中心偏移 -2.32 kHz | 截止(占用)带宽 328.1 kHz
+3dB 带宽 157470.7 kHz
+|x|^2 谱线（符号率）≈ 499.92 kBaud
+x^4 谱线 ≈ 1037.6 Hz → CFO ≈ +259.4 Hz
+
+===== 含 sdrqpskrx/rtlsdr 引用的块参数 =====
+QPSK Receiver/AGC                              DesiredOutputPower         = sdrqpskrx.DesiredPower
+QPSK Receiver/AGC                              AveragingLength            = sdrqpskrx.AveragingLength
+QPSK Receiver/AGC                              MaxPowerGain               = sdrqpskrx.MaxPowerGain
+QPSK Receiver/Data Decoding/Barker Code 
+Symbol Generation /Constant
+Barker Code Value                      = (sdrqpskrx.BarkerCode)' > 0
+QPSK Receiver/Data Decoding/Descrambling/Selector Indices                    = [sdrqpskrx.HeaderLength+(1 : sdrqpskrx.PayloadLength)]
+QPSK Receiver/Data Decoding/Error Rate
+Calculation subframe                   = sdrqpskrx.BerMask
+QPSK Receiver/Data Decoding/Phase Offset
+Estimator/Selector Indices                    = [1:sdrqpskrx.BarkerLength]
+QPSK Receiver/Data Decoding/Signal From
+Workspace X                          = sdrqpskrx.MessageBits
+QPSK Receiver/Data Decoding/Signal From
+Workspace Ts                         = 1/sdrqpskrx.PayloadLength*sdrqpskrx.FrameTime
+QPSK Receiver/Data Decoding/Signal From
+Workspace nsamps                     = sdrqpskrx.MessageLength * 7 * sdrqpskrx.NumberOfMessage
+QPSK Receiver/Fine Frequency Compensation      SamplesPerSymbol           = sdrqpskrx.Interpolation/sdrqpskrx.Decimation
+QPSK Receiver/Frame Synchronizer               OutputFrameLength          = sdrqpskrx.FrameSize
+QPSK Receiver/Frame Synchronizer               PreambleLength             = sdrqpskrx.BarkerLength
+QPSK Receiver/Preamble Detector                Preamble                   = sqrt(2)/2 * (-1-1i) * (sdrqpskrx.BarkerCode)'
+QPSK Receiver/Raised Cosine
+Receive Filter     R                          = sdrqpskrx.RolloffFactor
+QPSK Receiver/Raised Cosine
+Receive Filter     filtSpan                   = sdrqpskrx.RaisedCosineFilterSpan
+QPSK Receiver/Raised Cosine
+Receive Filter     N                          = sdrqpskrx.Interpolation
+QPSK Receiver/Raised Cosine
+Receive Filter     downFactor                 = sdrqpskrx.Decimation
+QPSK Receiver/Timing Recovery                  SamplesPerSymbol           = sdrqpskrx.Interpolation/sdrqpskrx.Decimation
+QPSK Receiver/Timing Recovery                  DetectorGain               = sdrqpskrx.TimingErrorDetectorGain
+RTL-SDR
+Receiver                               CenterFrequency            = sdrqpskrx.SDRCenterFrequency
+RTL-SDR
+Receiver                               Gain                       = sdrqpskrx.SDRGain
+RTL-SDR
+Receiver                               ADCRate                    = sdrqpskrx.SDRFrontEndSampleRate*4
+RTL-SDR
+Receiver                               FrameLength                = sdrqpskrx.SDRFrameLength*4
+RTL-SDR
+Receiver                               SampleTime                 = (sdrqpskrx.SDRFrameLength*4)/(sdrqpskrx.SDRFrontEndSampleRate*4)
+
+--- DC Blocker ---
+  Algorithm                  = IIR
+  NormalizedBandwidth        = 0.001
+  Length                     = 8
+  Order                      = 6
+  SimulateUsing              = Code generation
+
+===== Data Decoding 子系统块 =====
+  sdruqpskrx_R2017b/QPSK Receiver/Data Decoding        SubSystem
+  Rx                                                   Inport
+  Enable                                               EnablePort
+  Barker Code 
+Symbol Generation                       SubSystem
+  Barker Code 
+Symbol Generation /Constant
+Barker Code Constant
+  Barker Code 
+Symbol Generation /QPSK
+Modulator
+Baseband S-Function
+  Barker Code 
+Symbol Generation /Repeat               S-Function
+  Barker Code 
+Symbol Generation /Out                  Outport
+  Bit to Integer
+Converter                             S-Function
+  Descrambling                                         SubSystem
+  Descrambling/In                                      Inport
+  Descrambling/Descrambler                             S-Function
+  Descrambling/Selector                                Selector
+  Descrambling/Out                                     Outport
+  Error Rate
+Calculation                               S-Function
+  MATLAB Function                                      SubSystem
+  Phase Ambiguity
+Correction
+& Demodulation            SubSystem
+  Phase Ambiguity
+Correction
+& Demodulation/Phase      Inport
+  Phase Ambiguity
+Correction
+& Demodulation/Data       Inport
+  Phase Ambiguity
+Correction
+& Demodulation/Complex Phase
+Shift SubSystem
+  Phase Ambiguity
+Correction
+& Demodulation/Gain       Gain
+  Phase Ambiguity
+Correction
+& Demodulation/QPSK
+Demodulator
+Baseband S-Function
+  Phase Ambiguity
+Correction
+& Demodulation/Out        Outport
+  Phase Offset
+Estimator                               SubSystem
+  Phase Offset
+Estimator/BarkerRef                     Inport
+  Phase Offset
+Estimator/Data                          Inport
+  Phase Offset
+Estimator/Complex to
+Magnitude-Angle    ComplexToMagnitudeAngle
+  Phase Offset
+Estimator/Math
+Function                 Math
+  Phase Offset
+Estimator/Mean                          S-Function
+  Phase Offset
+Estimator/Phase Offset Detection        SubSystem
+  Phase Offset
+Estimator/Product                       Product
+  Phase Offset
+Estimator/Selector                      Selector
+  Phase Offset
+Estimator/Phase                         Outport
+  Signal From
+Workspace                                SubSystem
+  To Workspace                                         ToWorkspace
+  BER                                                  Outport
+=== probe4 done ===

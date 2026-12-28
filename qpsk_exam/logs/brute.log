@@ -1,0 +1,20 @@
+帧 m0=95604，1378 符号
+
+===== 可打印比例 TOP 8 =====
+score=1.00  desc=on rot=+0° cj=-1 ord=LSB map=1
+  P,'-9)&71_OOOu(,'-9)&71_OONu(,'-9)&71_OO
+score=1.00  desc=on rot=+180° cj=+1 ord=LSB map=1
+  P,'-9)&71_OOOu(,'-9)&71_OONu(,'-9)&71_OO
+score=1.00  desc=on rot=+0° cj=+1 ord=LSB map=1
+  ,'-9)&71_OOOu(,'-9)&71_OONu(,'-9)&71_OO
+score=1.00  desc=on rot=+180° cj=-1 ord=LSB map=1
+  ,'-9)&71_OOOu(,'-9)&71_OONu(,'-9)&71_OO
+score=0.93  desc=on rot=+90° cj=+1 ord=MSB map=1
+  ?SXRFVYHN 000WSXRFVYHN 001WSXRFVYHN 00
+score=0.93  desc=on rot=+90° cj=-1 ord=MSB map=1
+  gSXRFVYHN 000WSXRFVYHN 001WSXRFVYHN 00
+score=0.93  desc=on rot=-90° cj=+1 ord=MSB map=1
+  gSXRFVYHN 000WSXRFVYHN 001WSXRFVYHN 00
+score=0.93  desc=on rot=-90° cj=-1 ord=MSB map=1
+  ?SXRFVYHN 000WSXRFVYHN 001WSXRFVYHN 00
+=== brute_force_convention done ===

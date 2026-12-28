@@ -1,0 +1,22 @@
+[警告: 无法加载工具箱路径缓存 C:\Users\28624\AppData\Local\MathWorks\MATLAB\R2024a\toolbox_cache-24.1.0-731414368-win64.xml。该缓存文件的格式不正确。退出 MATLAB 时将重新生成该文件。] 
+tx len=40002 rx len=40002
+lag 20: mismatch 0.4980
+lag 21: mismatch 0.4956
+lag 22: mismatch 0.4935
+lag 23: mismatch 0.4963
+lag 24: mismatch 0.4993
+lag 25: mismatch 0.4992
+lag 26: mismatch 0.4973
+lag 20 (rx pairs swapped): mismatch 0.4959
+lag 21 (rx pairs swapped): mismatch 0.4953
+lag 22 (rx pairs swapped): mismatch 0.4988
+lag 23 (rx pairs swapped): mismatch 0.4959
+lag 24 (rx pairs swapped): mismatch 0.4950
+lag 25 (rx pairs swapped): mismatch 0.4961
+lag 26 (rx pairs swapped): mismatch 0.4995
+tx(23:34)=[true true false false true true true false true true false false]
+rx(46:57)=[0 0 1 1 1 1 1 0 1 1 1 0]
+{错误使用 dbg_align (第 28 行)
+Simulink 对象句柄无效
+} 
+[警告: 无法关闭模型 'BER_case1'，因为它已更改。请使用命令 'save_system' 先保存模型] 

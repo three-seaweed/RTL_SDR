@@ -1,0 +1,17 @@
+[警告: 无法加载工具箱路径缓存 C:\Users\28624\AppData\Local\MathWorks\MATLAB\R2024a\toolbox_cache-24.1.0-731414368-win64.xml。该缓存文件的格式不正确。退出 MATLAB 时将重新生成该文件。] 
+case2: AWGN SamplesPerSymbol set to R
+BER case2 EbN0= 0 dB: ber=0.3154 err=47249 bits=149789 lag=13 (110.5 s)
+BER case2 EbN0= 2 dB: ber=0.2757 err=41293 bits=149789 lag=13 (98.3 s)
+BER case2 EbN0= 4 dB: ber=0.2258 err=33816 bits=149789 lag=13 (96.6 s)
+BER case2 EbN0= 6 dB: ber=0.1719 err=25742 bits=149789 lag=13 (95.7 s)
+BER case2 EbN0= 8 dB: ber=0.1177 err=70603 bits=599789 lag=13 (393.5 s)
+BER case2 EbN0=10 dB: ber=0.06851 err=41093 bits=599789 lag=13 (382.1 s)
+CASE2_DONE
+case3: AWGN SamplesPerSymbol set to R
+BER case3 EbN0= 0 dB: ber=0.316 err=47331 bits=149789 lag=13 (97.4 s)
+BER case3 EbN0= 2 dB: ber=0.2743 err=41085 bits=149789 lag=13 (94.9 s)
+BER case3 EbN0= 4 dB: ber=0.225 err=33698 bits=149789 lag=13 (96.5 s)
+BER case3 EbN0= 6 dB: ber=0.1726 err=25852 bits=149789 lag=13 (96.1 s)
+BER case3 EbN0= 8 dB: ber=0.1187 err=71179 bits=599789 lag=13 (406.7 s)
+BER case3 EbN0=10 dB: ber=0.06851 err=41091 bits=599789 lag=13 (373.2 s)
+CASE3_DONE

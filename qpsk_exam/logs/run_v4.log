@@ -1,0 +1,86 @@
+=== task1：D:\Program Files\desktopSDR_supportFiles_v2_0__2021a\sdr_mat\final\signal_example\BUPTQPSKtask1_XTCL10H_10s.mat ===
+数据：376 帧 × 53304 采样，时长 9.994 s，Fs = 2000000 Hz，20042304 复样本
+QPSK 约定自检 pskmod(0:3,4,π/4,gray) 角度 = [ 45.0 135.0 -45.0 -135.0] (deg)
+[process] Fs=2e+06 Hz  Rsym=250000 Baud  sps=8  输入 20042304 样本
+[process] 粗频偏(谱中心) ≈ +0.92 kHz   占用带宽 ≈ 353.6 kHz
+[process] 帧长定标（解码质量裁决）：4213 符号（每帧 100 条，最佳体误码 0）
+[process] 帧同步：3782 峰中 606 个通过 Barker 头校验；帧长 4213 符号（每帧 100 条报文），旋转 0.00 rad
+[process] 解码 604 帧，最佳 BER=0（帧 11，起始编号 000），最佳帧首行: XTCL10H 000\n
+
+----------- 考核答案表（task1）-----------
+中心频率（相对调谐中心）： +0.92 kHz
+带宽：3dB = 203.0 kHz（原始谱，理论值 = Rsym = 250 kHz）；
+      截止(占用)带宽 = 353.6 kHz（β=0.5 理论 (1+β)·Rsym = 375 kHz）
+符号速率：3dB 带宽 ≈ 203 kBaud；截止带宽/1.5 ≈ 236 kBaud → 判定 250 kBaud
+脉冲成型：根升余弦 RRC，β≈0.5（谱形平坦+滚降；匹配滤波后眼图/星座收敛佐证）
+帧结构：每帧 4213 符号 = 100 条报文（相关峰间距自定标）；发端计数器跨帧连续
+解码文本：见 task1_decoded.txt（最佳帧 BER=0，报文体 BER=0）
+----------------------------------------------
+
+----- 解码文本（task1，第 80~100 行，编号最大行为中心 ±10 行）-----
+XTCL10H 079
+XTCL10H 080
+XTCL10H 081
+XTCL10H 082
+XTCL10H 083
+XTCL10H 084
+XTCL10H 085
+XTCL10H 086
+XTCL10H 087
+XTCL10H 088
+XTCL10H 089
+XTCL10H 090
+XTCL10H 091
+XTCL10H 092
+XTCL10H 093
+XTCL10H 094
+XTCL10H 095
+XTCL10H 096
+XTCL10H 097
+XTCL10H 098
+XTCL10H 099
+--------------------------------------------------------------
+图与结果已存 C:\Users\28624\sdr_work\qpsk_exam\figs_out
+=== task2：D:\Program Files\desktopSDR_supportFiles_v2_0__2021a\sdr_mat\final\signal_example\BUPTQPSKtask2_XTCL10H_10s.mat ===
+数据：376 帧 × 53304 采样，时长 9.994 s，Fs = 2000000 Hz，20042304 复样本
+QPSK 约定自检 pskmod(0:3,4,π/4,gray) 角度 = [ 45.0 135.0 -45.0 -135.0] (deg)
+[process] Fs=2e+06 Hz  Rsym=250000 Baud  sps=8  输入 20042304 样本
+[process] 粗频偏(谱中心) ≈ -2.32 kHz   占用带宽 ≈ 328.1 kHz
+[process] 帧长定标（解码质量裁决）：4213 符号（每帧 100 条，最佳体误码 0.239）
+[process] 帧同步：4266 峰中 421 个通过 Barker 头校验；帧长 4213 符号（每帧 100 条报文），旋转 0.00 rad
+[process] 解码 421 帧，最佳 BER=0.1475（帧 233，起始编号 000），最佳帧首行: XTCL10H 000\n
+
+----------- 考核答案表（task2）-----------
+中心频率（相对调谐中心）： -2.32 kHz
+带宽：3dB = 202.6 kHz（原始谱，理论值 = Rsym = 250 kHz）；
+      截止(占用)带宽 = 328.1 kHz（β=0.5 理论 (1+β)·Rsym = 375 kHz）
+符号速率：3dB 带宽 ≈ 203 kBaud；截止带宽/1.5 ≈ 219 kBaud → 判定 250 kBaud
+脉冲成型：根升余弦 RRC，β≈0.5（谱形平坦+滚降；匹配滤波后眼图/星座收敛佐证）
+帧结构：每帧 4213 符号 = 100 条报文（相关峰间距自定标）；发端计数器跨帧连续
+解码文本：见 task2_decoded.txt（最佳帧 BER=0.1475，报文体 BER=0.1418）
+----------------------------------------------
+
+----- 解码文本（task2，第 56~76 行，编号最大行为中心 ±10 行）-----
+XTCL10H 075
+XTCL10H 076
+XTCL10H 077
+XTCL10H 078
+XTCL10H 079
+XTCL10H 080
+XTCL10H 081
+XTCK[%7827e3j>}Rx83
+XTCL10H 085bXTCL1DH 085
+XTCL
+F"0860XTCL10H 087HW83%:088
+XTCL10H 089
+XTCL10H 090
+XTCL10<$ARVR&>-=[p;
+={% 093
+XTCL10H 094
+XTCL10H 095
+XTCL10H 096
+XTCL10H 097
+XTCL10H 098
+XTCL10H 099
+--------------------------------------------------------------
+图与结果已存 C:\Users\28624\sdr_work\qpsk_exam\figs_out

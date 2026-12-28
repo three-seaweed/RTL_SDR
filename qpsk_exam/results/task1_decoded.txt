@@ -1,0 +1,707 @@
+% task1 解码结果（最佳帧：起始符号 1314448，头部误码 0，BER=0，报文体 BER=0）
+% 全部帧 BER：
+%   帧  1  起始  428077  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧  2  起始  870442  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧  3  起始 1088426  hdrErr=0  BER=0.4983  BERmask=0.4741
+%   帧  4  起始 1294863  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧  5  起始 1298656  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧  6  起始 1304801  hdrErr=0  BER=0.4976  BERmask=0.4939
+%   帧  7  起始 1307502  hdrErr=0  BER=0.4983  BERmask=0.4745
+%   帧  8  起始 1308594  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧  9  起始 1311715  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧 10  起始 1312807  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧 11  起始 1314448  hdrErr=0  BER=0  BERmask=0
+%   帧 12  起始 1315508  hdrErr=0  BER=0.4976  BERmask=0.468
+%   帧 13  起始 1317020  hdrErr=0  BER=0.499  BERmask=0.4898
+%   帧 14  起始 1318661  hdrErr=0  BER=0  BERmask=0
+%   帧 15  起始 1319721  hdrErr=0  BER=0.4979  BERmask=0.4682
+%   帧 16  起始 1321653  hdrErr=0  BER=0.4974  BERmask=0.4937
+%   帧 17  起始 1323934  hdrErr=0  BER=0.4983  BERmask=0.4688
+%   帧 18  起始 1325446  hdrErr=0  BER=0.5  BERmask=0.4902
+%   帧 19  起始 1328147  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧 20  起始 1330079  hdrErr=0  BER=0.4974  BERmask=0.4939
+%   帧 21  起始 1332780  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧 22  起始 1334292  hdrErr=0  BER=0.4971  BERmask=0.4941
+%   帧 23  起始 1335513  hdrErr=0  BER=0  BERmask=0
+%   帧 24  起始 1336573  hdrErr=0  BER=0.4976  BERmask=0.468
+%   帧 25  起始 1338085  hdrErr=0  BER=0.4993  BERmask=0.4898
+%   帧 26  起始 1341206  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧 27  起始 1342298  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧 28  起始 1344999  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧 29  起始 1346511  hdrErr=0  BER=0.4998  BERmask=0.4898
+%   帧 30  起始 1349212  hdrErr=0  BER=0.4986  BERmask=0.4694
+%   帧 31  起始 1350724  hdrErr=0  BER=0.4998  BERmask=0.4902
+%   帧 32  起始 1352365  hdrErr=0  BER=0  BERmask=0
+%   帧 33  起始 1353425  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧 34  起始 1354937  hdrErr=0  BER=0.4998  BERmask=0.4902
+%   帧 35  起始 1357638  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧 36  起始 1359150  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧 37  起始 1360791  hdrErr=0  BER=0  BERmask=0
+%   帧 38  起始 1361851  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧 39  起始 1363363  hdrErr=0  BER=0.4993  BERmask=0.4898
+%   帧 40  起始 1366064  hdrErr=0  BER=0.4974  BERmask=0.4676
+%   帧 41  起始 1367576  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧 42  起始 1369217  hdrErr=0  BER=0  BERmask=0
+%   帧 43  起始 1370277  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧 44  起始 1371789  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧 45  起始 1373430  hdrErr=0  BER=0  BERmask=0
+%   帧 46  起始 1374490  hdrErr=0  BER=0.4981  BERmask=0.468
+%   帧 47  起始 1376002  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧 48  起始 1377643  hdrErr=0  BER=0  BERmask=0
+%   帧 49  起始 1378703  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧 50  起始 1380215  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧 51  起始 1381166  hdrErr=0  BER=0.4617  BERmask=0.4555
+%   帧 52  起始 1383336  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧 53  起始 1384428  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧 54  起始 1386069  hdrErr=0  BER=0  BERmask=0
+%   帧 55  起始 1387129  hdrErr=0  BER=0.4986  BERmask=0.4688
+%   帧 56  起始 1388641  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧 57  起始 1391342  hdrErr=0  BER=0.4981  BERmask=0.468
+%   帧 58  起始 1392854  hdrErr=0  BER=0.4998  BERmask=0.4898
+%   帧 59  起始 1394495  hdrErr=0  BER=0  BERmask=0
+%   帧 60  起始 1395555  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧 61  起始 1397067  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧 62  起始 1400188  hdrErr=0  BER=0.4979  BERmask=0.4737
+%   帧 63  起始 1401280  hdrErr=0  BER=0.4993  BERmask=0.4894
+%   帧 64  起始 1403981  hdrErr=0  BER=0.4979  BERmask=0.4676
+%   帧 65  起始 1405493  hdrErr=0  BER=0.4993  BERmask=0.4892
+%   帧 66  起始 1408194  hdrErr=0  BER=0.4976  BERmask=0.468
+%   帧 67  起始 1409706  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧 68  起始 1412407  hdrErr=0  BER=0.4981  BERmask=0.468
+%   帧 69  起始 1413919  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧 70  起始 1416620  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧 71  起始 1418132  hdrErr=0  BER=0.4993  BERmask=0.4898
+%   帧 72  起始 1420833  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧 73  起始 1422345  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧 74  起始 1425466  hdrErr=0  BER=0.4983  BERmask=0.4745
+%   帧 75  起始 1426558  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧 76  起始 1429259  hdrErr=0  BER=0.4976  BERmask=0.4678
+%   帧 77  起始 1430771  hdrErr=0  BER=0.4993  BERmask=0.4896
+%   帧 78  起始 1433892  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧 79  起始 1434984  hdrErr=0  BER=0.4993  BERmask=0.4902
+%   帧 80  起始 1437685  hdrErr=0  BER=0.4979  BERmask=0.4682
+%   帧 81  起始 1439197  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧 82  起始 1442318  hdrErr=0  BER=0.4979  BERmask=0.4737
+%   帧 83  起始 1443410  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧 84  起始 1446111  hdrErr=0  BER=0.4983  BERmask=0.469
+%   帧 85  起始 1447623  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧 86  起始 1450324  hdrErr=0  BER=0.4976  BERmask=0.4676
+%   帧 87  起始 1451836  hdrErr=0  BER=0.4993  BERmask=0.4894
+%   帧 88  起始 1454537  hdrErr=0  BER=0.4976  BERmask=0.4678
+%   帧 89  起始 1456049  hdrErr=0  BER=0.4993  BERmask=0.4896
+%   帧 90  起始 1457690  hdrErr=0  BER=0  BERmask=0
+%   帧 91  起始 1458750  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧 92  起始 1460262  hdrErr=0  BER=0.5005  BERmask=0.4902
+%   帧 93  起始 1461903  hdrErr=0  BER=0  BERmask=0
+%   帧 94  起始 1462963  hdrErr=0  BER=0.4976  BERmask=0.4676
+%   帧 95  起始 1464475  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧 96  起始 1467176  hdrErr=0  BER=0.4974  BERmask=0.468
+%   帧 97  起始 1468688  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧 98  起始 1471389  hdrErr=0  BER=0.4983  BERmask=0.4696
+%   帧 99  起始 1472901  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧100  起始 1475602  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧101  起始 1477114  hdrErr=0  BER=0.4998  BERmask=0.4902
+%   帧102  起始 1478755  hdrErr=0  BER=0  BERmask=0
+%   帧103  起始 1479815  hdrErr=0  BER=0.4981  BERmask=0.4684
+%   帧104  起始 1481327  hdrErr=0  BER=0.4998  BERmask=0.4906
+%   帧105  起始 1484028  hdrErr=0  BER=0.4983  BERmask=0.4688
+%   帧106  起始 1485540  hdrErr=0  BER=0.4998  BERmask=0.49
+%   帧107  起始 1488241  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧108  起始 1489753  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧109  起始 1492874  hdrErr=0  BER=0.499  BERmask=0.4745
+%   帧110  起始 1493966  hdrErr=0  BER=0.4993  BERmask=0.4896
+%   帧111  起始 1495607  hdrErr=0  BER=0  BERmask=0
+%   帧112  起始 1497087  hdrErr=0  BER=0.4974  BERmask=0.4739
+%   帧113  起始 1498179  hdrErr=0  BER=0.5  BERmask=0.4906
+%   帧114  起始 1500880  hdrErr=0  BER=0.4983  BERmask=0.4688
+%   帧115  起始 1502392  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧116  起始 1504033  hdrErr=0  BER=0  BERmask=0
+%   帧117  起始 1505513  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧118  起始 1506605  hdrErr=0  BER=0.4995  BERmask=0.4896
+%   帧119  起始 1509306  hdrErr=0  BER=0.4976  BERmask=0.4676
+%   帧120  起始 1510818  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧121  起始 1513519  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧122  起始 1515031  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧123  起始 1518152  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧124  起始 1519244  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧125  起始 1522365  hdrErr=0  BER=0.4979  BERmask=0.4739
+%   帧126  起始 1523457  hdrErr=0  BER=0.4998  BERmask=0.4902
+%   帧127  起始 1526578  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧128  起始 1527670  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧129  起始 1530791  hdrErr=0  BER=0.4986  BERmask=0.4743
+%   帧130  起始 1531883  hdrErr=0  BER=0.5002  BERmask=0.49
+%   帧131  起始 1535004  hdrErr=0  BER=0.4979  BERmask=0.4741
+%   帧132  起始 1536096  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧133  起始 1539217  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧134  起始 1540309  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧135  起始 1543010  hdrErr=0  BER=0.4981  BERmask=0.4684
+%   帧136  起始 1544522  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧137  起始 1547223  hdrErr=0  BER=0.4976  BERmask=0.4676
+%   帧138  起始 1548735  hdrErr=0  BER=0.499  BERmask=0.4894
+%   帧139  起始 1551436  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧140  起始 1552948  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧141  起始 1556069  hdrErr=0  BER=0.4971  BERmask=0.4727
+%   帧142  起始 1557161  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧143  起始 1558802  hdrErr=0  BER=0  BERmask=0
+%   帧144  起始 1559862  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧145  起始 1561374  hdrErr=0  BER=0.4988  BERmask=0.4886
+%   帧146  起始 1563015  hdrErr=0  BER=0  BERmask=0
+%   帧147  起始 1564075  hdrErr=0  BER=0.4971  BERmask=0.4667
+%   帧148  起始 1565587  hdrErr=0  BER=0.4998  BERmask=0.4902
+%   帧149  起始 1567228  hdrErr=0  BER=0  BERmask=0
+%   帧150  起始 1568288  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧151  起始 1569800  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧152  起始 1572501  hdrErr=0  BER=0.4983  BERmask=0.4684
+%   帧153  起始 1574013  hdrErr=0  BER=0.5002  BERmask=0.4902
+%   帧154  起始 1576714  hdrErr=0  BER=0.4983  BERmask=0.4684
+%   帧155  起始 1578226  hdrErr=0  BER=0.4998  BERmask=0.4902
+%   帧156  起始 1580927  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧157  起始 1582439  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧158  起始 1584080  hdrErr=0  BER=0  BERmask=0
+%   帧159  起始 1585140  hdrErr=0  BER=0.4981  BERmask=0.468
+%   帧160  起始 1586652  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧161  起始 1589353  hdrErr=0  BER=0.4974  BERmask=0.468
+%   帧162  起始 1590865  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧163  起始 1593986  hdrErr=0  BER=0.499  BERmask=0.4755
+%   帧164  起始 1595078  hdrErr=0  BER=0.5  BERmask=0.4902
+%   帧165  起始 1597779  hdrErr=0  BER=0.4976  BERmask=0.4676
+%   帧166  起始 1599291  hdrErr=0  BER=0.4993  BERmask=0.4894
+%   帧167  起始 1602412  hdrErr=0  BER=0.4995  BERmask=0.4753
+%   帧168  起始 1603504  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧169  起始 1606205  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧170  起始 1607717  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧171  起始 1610838  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧172  起始 1611930  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧173  起始 1614631  hdrErr=0  BER=0.4976  BERmask=0.4678
+%   帧174  起始 1616143  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧175  起始 1618844  hdrErr=0  BER=0.4976  BERmask=0.4676
+%   帧176  起始 1620356  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧177  起始 1623477  hdrErr=0  BER=0.4983  BERmask=0.4741
+%   帧178  起始 1624569  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧179  起始 1627690  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧180  起始 1628782  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧181  起始 1631903  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧182  起始 1632995  hdrErr=0  BER=0.4995  BERmask=0.49
+%   帧183  起始 1635696  hdrErr=0  BER=0.4971  BERmask=0.4676
+%   帧184  起始 1637208  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧185  起始 1640329  hdrErr=0  BER=0.4988  BERmask=0.4753
+%   帧186  起始 1641421  hdrErr=0  BER=0.5  BERmask=0.4906
+%   帧187  起始 1644122  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧188  起始 1645634  hdrErr=0  BER=0.4993  BERmask=0.4898
+%   帧189  起始 1648335  hdrErr=0  BER=0.4979  BERmask=0.4682
+%   帧190  起始 1649847  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧191  起始 1651488  hdrErr=0  BER=0  BERmask=0
+%   帧192  起始 1652968  hdrErr=0  BER=0.4986  BERmask=0.4753
+%   帧193  起始 1654060  hdrErr=0  BER=0.4998  BERmask=0.4902
+%   帧194  起始 1656761  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧195  起始 1658273  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧196  起始 1660974  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧197  起始 1662486  hdrErr=0  BER=0.4993  BERmask=0.49
+%   帧198  起始 1664127  hdrErr=0  BER=0  BERmask=0
+%   帧199  起始 1665187  hdrErr=0  BER=0.4983  BERmask=0.4684
+%   帧200  起始 1666699  hdrErr=0  BER=0.4998  BERmask=0.4902
+%   帧201  起始 1669400  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧202  起始 1670912  hdrErr=0  BER=0.4988  BERmask=0.489
+%   帧203  起始 1673613  hdrErr=0  BER=0.4983  BERmask=0.4688
+%   帧204  起始 1675125  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧205  起始 1678246  hdrErr=0  BER=0.4979  BERmask=0.4737
+%   帧206  起始 1679338  hdrErr=0  BER=0.499  BERmask=0.489
+%   帧207  起始 1682039  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧208  起始 1683551  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧209  起始 1686252  hdrErr=0  BER=0.4981  BERmask=0.4684
+%   帧210  起始 1687764  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧211  起始 1690465  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧212  起始 1691977  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧213  起始 1694678  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧214  起始 1696190  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧215  起始 1698891  hdrErr=0  BER=0.4976  BERmask=0.4676
+%   帧216  起始 1700403  hdrErr=0  BER=0.4993  BERmask=0.4894
+%   帧217  起始 1703524  hdrErr=0  BER=0.4981  BERmask=0.4743
+%   帧218  起始 1704616  hdrErr=0  BER=0.5  BERmask=0.49
+%   帧219  起始 1707737  hdrErr=0  BER=0.4983  BERmask=0.4739
+%   帧220  起始 1708829  hdrErr=0  BER=0.4998  BERmask=0.4896
+%   帧221  起始 1711950  hdrErr=0  BER=0.4986  BERmask=0.4753
+%   帧222  起始 1713042  hdrErr=0  BER=0.5005  BERmask=0.4912
+%   帧223  起始 1715743  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧224  起始 1717255  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧225  起始 1719956  hdrErr=0  BER=0.4983  BERmask=0.4688
+%   帧226  起始 1721468  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧227  起始 1724169  hdrErr=0  BER=0.498  BERmask=0.468
+%   帧228  起始 1725681  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧229  起始 1728382  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧230  起始 1729894  hdrErr=0  BER=0.4993  BERmask=0.4894
+%   帧231  起始 1732595  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧232  起始 1734107  hdrErr=0  BER=0.4993  BERmask=0.49
+%   帧233  起始 1735748  hdrErr=0  BER=0  BERmask=0
+%   帧234  起始 1736808  hdrErr=0  BER=0.4971  BERmask=0.4667
+%   帧235  起始 1738320  hdrErr=0  BER=0.4995  BERmask=0.4896
+%   帧236  起始 1741021  hdrErr=0  BER=0.4979  BERmask=0.4678
+%   帧237  起始 1742533  hdrErr=0  BER=0.5005  BERmask=0.4894
+%   帧238  起始 1743484  hdrErr=0  BER=0.4617  BERmask=0.4555
+%   帧239  起始 1744174  hdrErr=0  BER=0  BERmask=0
+%   帧240  起始 1745234  hdrErr=0  BER=0.4976  BERmask=0.4682
+%   帧241  起始 1746746  hdrErr=0  BER=0.4998  BERmask=0.4902
+%   帧242  起始 1749447  hdrErr=0  BER=0.4976  BERmask=0.4678
+%   帧243  起始 1750959  hdrErr=0  BER=0.4993  BERmask=0.4896
+%   帧244  起始 1753660  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧245  起始 1755172  hdrErr=0  BER=0.4998  BERmask=0.4902
+%   帧246  起始 1757873  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧247  起始 1759385  hdrErr=0  BER=0.4995  BERmask=0.4896
+%   帧248  起始 1762506  hdrErr=0  BER=0.4979  BERmask=0.4743
+%   帧249  起始 1763598  hdrErr=0  BER=0.4998  BERmask=0.49
+%   帧250  起始 1766299  hdrErr=0  BER=0.4979  BERmask=0.4676
+%   帧251  起始 1767811  hdrErr=0  BER=0.5  BERmask=0.4902
+%   帧252  起始 1770512  hdrErr=0  BER=0.4969  BERmask=0.4673
+%   帧253  起始 1772024  hdrErr=0  BER=0.4988  BERmask=0.4892
+%   帧254  起始 1772975  hdrErr=0  BER=0.4617  BERmask=0.4555
+%   帧255  起始 1774725  hdrErr=0  BER=0.4976  BERmask=0.4682
+%   帧256  起始 1776237  hdrErr=0  BER=0.5  BERmask=0.4902
+%   帧257  起始 1778938  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧258  起始 1780450  hdrErr=0  BER=0.4993  BERmask=0.4898
+%   帧259  起始 1783571  hdrErr=0  BER=0.4983  BERmask=0.4739
+%   帧260  起始 1784663  hdrErr=0  BER=0.5002  BERmask=0.4898
+%   帧261  起始 1787784  hdrErr=0  BER=0.4979  BERmask=0.4739
+%   帧262  起始 1788876  hdrErr=0  BER=0.4998  BERmask=0.4892
+%   帧263  起始 1791577  hdrErr=0  BER=0.4979  BERmask=0.4682
+%   帧264  起始 1793089  hdrErr=0  BER=0.4993  BERmask=0.4894
+%   帧265  起始 1796210  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧266  起始 1797302  hdrErr=0  BER=0.4993  BERmask=0.4894
+%   帧267  起始 1800423  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧268  起始 1801515  hdrErr=0  BER=0.499  BERmask=0.489
+%   帧269  起始 1804636  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧270  起始 1805728  hdrErr=0  BER=0.4998  BERmask=0.4902
+%   帧271  起始 1808849  hdrErr=0  BER=0.4983  BERmask=0.4745
+%   帧272  起始 1809941  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧273  起始 1813062  hdrErr=0  BER=0.4976  BERmask=0.4743
+%   帧274  起始 1814154  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧275  起始 1817275  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧276  起始 1818367  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧277  起始 1821068  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧278  起始 1822580  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧279  起始 1825701  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧280  起始 1826793  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧281  起始 1829914  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧282  起始 1831006  hdrErr=0  BER=0.4998  BERmask=0.4898
+%   帧283  起始 1833707  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧284  起始 1835219  hdrErr=0  BER=0.5  BERmask=0.49
+%   帧285  起始 1838340  hdrErr=0  BER=0.4979  BERmask=0.4737
+%   帧286  起始 1839432  hdrErr=0  BER=0.4993  BERmask=0.4894
+%   帧287  起始 1842133  hdrErr=0  BER=0.4983  BERmask=0.468
+%   帧288  起始 1843645  hdrErr=0  BER=0.5  BERmask=0.4896
+%   帧289  起始 1846346  hdrErr=0  BER=0.4971  BERmask=0.4678
+%   帧290  起始 1847858  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧291  起始 1850979  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧292  起始 1852071  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧293  起始 1854772  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧294  起始 1856284  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧295  起始 1858985  hdrErr=0  BER=0.4979  BERmask=0.4684
+%   帧296  起始 1860497  hdrErr=0  BER=0.5  BERmask=0.4906
+%   帧297  起始 1863618  hdrErr=0  BER=0.4988  BERmask=0.4751
+%   帧298  起始 1864710  hdrErr=0  BER=0.5002  BERmask=0.4904
+%   帧299  起始 1867831  hdrErr=0  BER=0.4976  BERmask=0.4733
+%   帧300  起始 1868923  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧301  起始 1871624  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧302  起始 1873136  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧303  起始 1876257  hdrErr=0  BER=0.4993  BERmask=0.4749
+%   帧304  起始 1877349  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧305  起始 1880050  hdrErr=0  BER=0.4974  BERmask=0.4676
+%   帧306  起始 1881562  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧307  起始 1884263  hdrErr=0  BER=0.4983  BERmask=0.4688
+%   帧308  起始 1885775  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧309  起始 1888896  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧310  起始 1889988  hdrErr=0  BER=0.4995  BERmask=0.4896
+%   帧311  起始 1893109  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧312  起始 1894201  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧313  起始 1897322  hdrErr=0  BER=0.4979  BERmask=0.4745
+%   帧314  起始 1898414  hdrErr=0  BER=0.5  BERmask=0.4902
+%   帧315  起始 1901115  hdrErr=0  BER=0.4986  BERmask=0.4682
+%   帧316  起始 1902627  hdrErr=0  BER=0.5002  BERmask=0.49
+%   帧317  起始 1905328  hdrErr=0  BER=0.4969  BERmask=0.4667
+%   帧318  起始 1906840  hdrErr=0  BER=0.4988  BERmask=0.489
+%   帧319  起始 1909541  hdrErr=0  BER=0.4976  BERmask=0.4676
+%   帧320  起始 1911053  hdrErr=0  BER=0.4983  BERmask=0.4882
+%   帧321  起始 1913754  hdrErr=0  BER=0.4981  BERmask=0.4684
+%   帧322  起始 1915266  hdrErr=0  BER=0.4995  BERmask=0.4892
+%   帧323  起始 1917967  hdrErr=0  BER=0.4981  BERmask=0.468
+%   帧324  起始 1919479  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧325  起始 1922180  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧326  起始 1923692  hdrErr=0  BER=0.5  BERmask=0.4912
+%   帧327  起始 1926813  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧328  起始 1927905  hdrErr=0  BER=0.4995  BERmask=0.4896
+%   帧329  起始 1930606  hdrErr=0  BER=0.4983  BERmask=0.4692
+%   帧330  起始 1932118  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧331  起始 1935239  hdrErr=0  BER=0.4983  BERmask=0.4743
+%   帧332  起始 1936331  hdrErr=0  BER=0.5002  BERmask=0.49
+%   帧333  起始 1939032  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧334  起始 1940544  hdrErr=0  BER=0.4995  BERmask=0.4896
+%   帧335  起始 1943245  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧336  起始 1944757  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧337  起始 1947878  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧338  起始 1948970  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧339  起始 1952091  hdrErr=0  BER=0.4976  BERmask=0.4739
+%   帧340  起始 1953183  hdrErr=0  BER=0.4995  BERmask=0.4896
+%   帧341  起始 1955884  hdrErr=0  BER=0.4976  BERmask=0.468
+%   帧342  起始 1957396  hdrErr=0  BER=0.4993  BERmask=0.4894
+%   帧343  起始 1960517  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧344  起始 1961609  hdrErr=0  BER=0.5  BERmask=0.4906
+%   帧345  起始 1964310  hdrErr=0  BER=0.4979  BERmask=0.4684
+%   帧346  起始 1965822  hdrErr=0  BER=0.4993  BERmask=0.4898
+%   帧347  起始 1968523  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧348  起始 1970035  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧349  起始 1973156  hdrErr=0  BER=0.4976  BERmask=0.4741
+%   帧350  起始 1974248  hdrErr=0  BER=0.4998  BERmask=0.4904
+%   帧351  起始 1977369  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧352  起始 1978461  hdrErr=0  BER=0.5  BERmask=0.4904
+%   帧353  起始 1981582  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧354  起始 1982674  hdrErr=0  BER=0.4993  BERmask=0.4898
+%   帧355  起始 1985375  hdrErr=0  BER=0.4962  BERmask=0.4655
+%   帧356  起始 1986887  hdrErr=0  BER=0.4974  BERmask=0.4871
+%   帧357  起始 1989588  hdrErr=0  BER=0.4974  BERmask=0.4673
+%   帧358  起始 1991100  hdrErr=0  BER=0.499  BERmask=0.489
+%   帧359  起始 1994221  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧360  起始 1995313  hdrErr=0  BER=0.4993  BERmask=0.4888
+%   帧361  起始 1998434  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧362  起始 1999526  hdrErr=0  BER=0.5005  BERmask=0.4906
+%   帧363  起始 2002227  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧364  起始 2003739  hdrErr=0  BER=0.4993  BERmask=0.4896
+%   帧365  起始 2006440  hdrErr=0  BER=0.4974  BERmask=0.4678
+%   帧366  起始 2007952  hdrErr=0  BER=0.5  BERmask=0.4906
+%   帧367  起始 2010653  hdrErr=0  BER=0.4974  BERmask=0.4669
+%   帧368  起始 2012165  hdrErr=0  BER=0.499  BERmask=0.4886
+%   帧369  起始 2014866  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧370  起始 2016378  hdrErr=0  BER=0.4995  BERmask=0.49
+%   帧371  起始 2018019  hdrErr=0  BER=0  BERmask=0
+%   帧372  起始 2019079  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧373  起始 2020591  hdrErr=0  BER=0.4998  BERmask=0.4894
+%   帧374  起始 2023292  hdrErr=0  BER=0.4983  BERmask=0.468
+%   帧375  起始 2024804  hdrErr=0  BER=0.4995  BERmask=0.489
+%   帧376  起始 2027925  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧377  起始 2029017  hdrErr=0  BER=0.5002  BERmask=0.491
+%   帧378  起始 2031718  hdrErr=0  BER=0.4981  BERmask=0.4692
+%   帧379  起始 2033230  hdrErr=0  BER=0.5  BERmask=0.491
+%   帧380  起始 2035931  hdrErr=0  BER=0.4979  BERmask=0.4678
+%   帧381  起始 2037443  hdrErr=0  BER=0.5  BERmask=0.49
+%   帧382  起始 2040564  hdrErr=0  BER=0.4979  BERmask=0.4739
+%   帧383  起始 2041656  hdrErr=0  BER=0.5  BERmask=0.4904
+%   帧384  起始 2044357  hdrErr=0  BER=0.4974  BERmask=0.468
+%   帧385  起始 2045869  hdrErr=0  BER=0.4993  BERmask=0.4902
+%   帧386  起始 2048570  hdrErr=0  BER=0.4981  BERmask=0.4684
+%   帧387  起始 2050082  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧388  起始 2053203  hdrErr=0  BER=0.4979  BERmask=0.4739
+%   帧389  起始 2054295  hdrErr=0  BER=0.499  BERmask=0.49
+%   帧390  起始 2055246  hdrErr=0  BER=0.4617  BERmask=0.4555
+%   帧391  起始 2056996  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧392  起始 2058508  hdrErr=0  BER=0.4993  BERmask=0.4894
+%   帧393  起始 2061209  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧394  起始 2062721  hdrErr=0  BER=0.4995  BERmask=0.49
+%   帧395  起始 2065422  hdrErr=0  BER=0.4971  BERmask=0.4682
+%   帧396  起始 2066934  hdrErr=0  BER=0.4998  BERmask=0.4894
+%   帧397  起始 2069635  hdrErr=0  BER=0.4976  BERmask=0.4678
+%   帧398  起始 2071147  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧399  起始 2073848  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧400  起始 2075360  hdrErr=0  BER=0.4998  BERmask=0.4902
+%   帧401  起始 2078061  hdrErr=0  BER=0.4979  BERmask=0.4678
+%   帧402  起始 2079573  hdrErr=0  BER=0.5  BERmask=0.4898
+%   帧403  起始 2082274  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧404  起始 2083786  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧405  起始 2086487  hdrErr=0  BER=0.4976  BERmask=0.468
+%   帧406  起始 2087999  hdrErr=0  BER=0.5  BERmask=0.4906
+%   帧407  起始 2090700  hdrErr=0  BER=0.4974  BERmask=0.4676
+%   帧408  起始 2092212  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧409  起始 2094913  hdrErr=0  BER=0.4976  BERmask=0.4671
+%   帧410  起始 2096425  hdrErr=0  BER=0.4993  BERmask=0.4894
+%   帧411  起始 2099126  hdrErr=0  BER=0.4981  BERmask=0.4684
+%   帧412  起始 2100638  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧413  起始 2103339  hdrErr=0  BER=0.4979  BERmask=0.4678
+%   帧414  起始 2104851  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧415  起始 2107552  hdrErr=0  BER=0.4967  BERmask=0.4659
+%   帧416  起始 2109064  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧417  起始 2111765  hdrErr=0  BER=0.4981  BERmask=0.4682
+%   帧418  起始 2113277  hdrErr=0  BER=0.5  BERmask=0.4898
+%   帧419  起始 2115978  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧420  起始 2117490  hdrErr=0  BER=0.5  BERmask=0.4908
+%   帧421  起始 2120191  hdrErr=0  BER=0.4979  BERmask=0.4678
+%   帧422  起始 2121703  hdrErr=0  BER=0.5005  BERmask=0.49
+%   帧423  起始 2124404  hdrErr=0  BER=0.4981  BERmask=0.4684
+%   帧424  起始 2125916  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧425  起始 2129037  hdrErr=0  BER=0.4971  BERmask=0.4737
+%   帧426  起始 2130129  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧427  起始 2132830  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧428  起始 2134342  hdrErr=0  BER=0.5  BERmask=0.4902
+%   帧429  起始 2137463  hdrErr=0  BER=0.4983  BERmask=0.4745
+%   帧430  起始 2138555  hdrErr=0  BER=0.5  BERmask=0.4906
+%   帧431  起始 2141256  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧432  起始 2142768  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧433  起始 2145889  hdrErr=0  BER=0.4983  BERmask=0.4743
+%   帧434  起始 2146981  hdrErr=0  BER=0.4998  BERmask=0.49
+%   帧435  起始 2150102  hdrErr=0  BER=0.4983  BERmask=0.4743
+%   帧436  起始 2151194  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧437  起始 2154315  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧438  起始 2155407  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧439  起始 2158528  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧440  起始 2159620  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧441  起始 2162741  hdrErr=0  BER=0.4983  BERmask=0.4741
+%   帧442  起始 2163833  hdrErr=0  BER=0.5  BERmask=0.4902
+%   帧443  起始 2166534  hdrErr=0  BER=0.4983  BERmask=0.4684
+%   帧444  起始 2168046  hdrErr=0  BER=0.5  BERmask=0.4902
+%   帧445  起始 2171167  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧446  起始 2172259  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧447  起始 2175380  hdrErr=0  BER=0.4983  BERmask=0.4745
+%   帧448  起始 2176472  hdrErr=0  BER=0.5  BERmask=0.4906
+%   帧449  起始 2179593  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧450  起始 2180685  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧451  起始 2183806  hdrErr=0  BER=0.4979  BERmask=0.4745
+%   帧452  起始 2184898  hdrErr=0  BER=0.4993  BERmask=0.4894
+%   帧453  起始 2188019  hdrErr=0  BER=0.4971  BERmask=0.4745
+%   帧454  起始 2189111  hdrErr=0  BER=0.4995  BERmask=0.4902
+%   帧455  起始 2192232  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧456  起始 2193324  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧457  起始 2196445  hdrErr=0  BER=0.4974  BERmask=0.4745
+%   帧458  起始 2197537  hdrErr=0  BER=0.4995  BERmask=0.4902
+%   帧459  起始 2200238  hdrErr=0  BER=0.4981  BERmask=0.468
+%   帧460  起始 2201750  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧461  起始 2204451  hdrErr=0  BER=0.4976  BERmask=0.4682
+%   帧462  起始 2205963  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧463  起始 2208664  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧464  起始 2210176  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧465  起始 2213297  hdrErr=0  BER=0.4979  BERmask=0.4743
+%   帧466  起始 2214389  hdrErr=0  BER=0.4995  BERmask=0.49
+%   帧467  起始 2217510  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧468  起始 2218602  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧469  起始 2221303  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧470  起始 2222815  hdrErr=0  BER=0.4993  BERmask=0.4894
+%   帧471  起始 2225516  hdrErr=0  BER=0.4974  BERmask=0.4673
+%   帧472  起始 2227028  hdrErr=0  BER=0.4993  BERmask=0.4896
+%   帧473  起始 2229729  hdrErr=0  BER=0.4981  BERmask=0.4686
+%   帧474  起始 2231241  hdrErr=0  BER=0.4998  BERmask=0.4902
+%   帧475  起始 2234362  hdrErr=0  BER=0.4988  BERmask=0.4745
+%   帧476  起始 2235454  hdrErr=0  BER=0.5  BERmask=0.4902
+%   帧477  起始 2238575  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧478  起始 2239667  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧479  起始 2242368  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧480  起始 2243880  hdrErr=0  BER=0.4995  BERmask=0.4902
+%   帧481  起始 2246581  hdrErr=0  BER=0.4976  BERmask=0.4676
+%   帧482  起始 2248093  hdrErr=0  BER=0.5005  BERmask=0.4906
+%   帧483  起始 2250794  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧484  起始 2252306  hdrErr=0  BER=0.4998  BERmask=0.4898
+%   帧485  起始 2255007  hdrErr=0  BER=0.4981  BERmask=0.4688
+%   帧486  起始 2256519  hdrErr=0  BER=0.499  BERmask=0.4898
+%   帧487  起始 2259640  hdrErr=0  BER=0.4974  BERmask=0.4735
+%   帧488  起始 2260732  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧489  起始 2263433  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧490  起始 2264945  hdrErr=0  BER=0.4995  BERmask=0.49
+%   帧491  起始 2267646  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧492  起始 2269158  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧493  起始 2272279  hdrErr=0  BER=0.4976  BERmask=0.4733
+%   帧494  起始 2273371  hdrErr=0  BER=0.4995  BERmask=0.49
+%   帧495  起始 2276492  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧496  起始 2277584  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧497  起始 2280705  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧498  起始 2281797  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧499  起始 2284918  hdrErr=0  BER=0.4993  BERmask=0.4753
+%   帧500  起始 2286010  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧501  起始 2289131  hdrErr=0  BER=0.4983  BERmask=0.4745
+%   帧502  起始 2290223  hdrErr=0  BER=0.4998  BERmask=0.4904
+%   帧503  起始 2293344  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧504  起始 2294436  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧505  起始 2297557  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧506  起始 2298649  hdrErr=0  BER=0.4995  BERmask=0.4896
+%   帧507  起始 2301770  hdrErr=0  BER=0.4983  BERmask=0.4743
+%   帧508  起始 2302862  hdrErr=0  BER=0.4995  BERmask=0.489
+%   帧509  起始 2305983  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧510  起始 2307075  hdrErr=0  BER=0.4993  BERmask=0.4898
+%   帧511  起始 2310196  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧512  起始 2311288  hdrErr=0  BER=0.4993  BERmask=0.4894
+%   帧513  起始 2314409  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧514  起始 2315501  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧515  起始 2318622  hdrErr=0  BER=0.4983  BERmask=0.4743
+%   帧516  起始 2319714  hdrErr=0  BER=0.4998  BERmask=0.49
+%   帧517  起始 2322835  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧518  起始 2323927  hdrErr=0  BER=0.4995  BERmask=0.49
+%   帧519  起始 2327048  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧520  起始 2328140  hdrErr=0  BER=0.4998  BERmask=0.4902
+%   帧521  起始 2331261  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧522  起始 2332353  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧523  起始 2335474  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧524  起始 2336566  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧525  起始 2339687  hdrErr=0  BER=0.4979  BERmask=0.4739
+%   帧526  起始 2340779  hdrErr=0  BER=0.4995  BERmask=0.49
+%   帧527  起始 2343900  hdrErr=0  BER=0.4979  BERmask=0.4737
+%   帧528  起始 2344992  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧529  起始 2348113  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧530  起始 2349205  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧531  起始 2352326  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧532  起始 2353418  hdrErr=0  BER=0.4998  BERmask=0.4902
+%   帧533  起始 2356539  hdrErr=0  BER=0.4981  BERmask=0.4743
+%   帧534  起始 2357631  hdrErr=0  BER=0.4998  BERmask=0.4896
+%   帧535  起始 2360752  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧536  起始 2361844  hdrErr=0  BER=0.4995  BERmask=0.4902
+%   帧537  起始 2364965  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧538  起始 2366057  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧539  起始 2368758  hdrErr=0  BER=0.4983  BERmask=0.4694
+%   帧540  起始 2370270  hdrErr=0  BER=0.4998  BERmask=0.4902
+%   帧541  起始 2371221  hdrErr=0  BER=0.4617  BERmask=0.4555
+%   帧542  起始 2373391  hdrErr=0  BER=0.4979  BERmask=0.4741
+%   帧543  起始 2374483  hdrErr=0  BER=0.4993  BERmask=0.4898
+%   帧544  起始 2377604  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧545  起始 2378696  hdrErr=0  BER=0.4993  BERmask=0.4898
+%   帧546  起始 2381397  hdrErr=0  BER=0.4981  BERmask=0.4688
+%   帧547  起始 2382909  hdrErr=0  BER=0.4998  BERmask=0.4896
+%   帧548  起始 2385610  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧549  起始 2387122  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧550  起始 2389823  hdrErr=0  BER=0.4971  BERmask=0.4667
+%   帧551  起始 2391335  hdrErr=0  BER=0.4983  BERmask=0.4886
+%   帧552  起始 2394456  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧553  起始 2395548  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧554  起始 2398669  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧555  起始 2399761  hdrErr=0  BER=0.499  BERmask=0.489
+%   帧556  起始 2402462  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧557  起始 2403974  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧558  起始 2407095  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧559  起始 2408187  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧560  起始 2410888  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧561  起始 2412400  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧562  起始 2415521  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧563  起始 2416613  hdrErr=0  BER=0.4995  BERmask=0.4896
+%   帧564  起始 2419734  hdrErr=0  BER=0.4974  BERmask=0.4729
+%   帧565  起始 2420826  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧566  起始 2423947  hdrErr=0  BER=0.4986  BERmask=0.4751
+%   帧567  起始 2425039  hdrErr=0  BER=0.4988  BERmask=0.49
+%   帧568  起始 2427740  hdrErr=0  BER=0.4981  BERmask=0.4684
+%   帧569  起始 2429252  hdrErr=0  BER=0.4995  BERmask=0.4902
+%   帧570  起始 2431953  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧571  起始 2433465  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧572  起始 2436166  hdrErr=0  BER=0.4974  BERmask=0.4671
+%   帧573  起始 2437678  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧574  起始 2440379  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧575  起始 2441891  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧576  起始 2444592  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧577  起始 2446104  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧578  起始 2448805  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧579  起始 2450317  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧580  起始 2453018  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧581  起始 2454530  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧582  起始 2457231  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧583  起始 2458743  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧584  起始 2461444  hdrErr=0  BER=0.4976  BERmask=0.4676
+%   帧585  起始 2463376  hdrErr=0  BER=0.4971  BERmask=0.4933
+%   帧586  起始 2464597  hdrErr=0  BER=0  BERmask=0
+%   帧587  起始 2465657  hdrErr=0  BER=0.4971  BERmask=0.4667
+%   帧588  起始 2467169  hdrErr=0  BER=0.4993  BERmask=0.4892
+%   帧589  起始 2469870  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧590  起始 2471382  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧591  起始 2474503  hdrErr=0  BER=0.4981  BERmask=0.4741
+%   帧592  起始 2475595  hdrErr=0  BER=0.4993  BERmask=0.4892
+%   帧593  起始 2478296  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧594  起始 2480228  hdrErr=0  BER=0.4974  BERmask=0.4939
+%   帧595  起始 2482509  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧596  起始 2484021  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧597  起始 2486722  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧598  起始 2488234  hdrErr=0  BER=0.4995  BERmask=0.4898
+%   帧599  起始 2489875  hdrErr=0  BER=0  BERmask=0
+%   帧600  起始 2492447  hdrErr=0  BER=0.4998  BERmask=0.4902
+%   帧601  起始 2495148  hdrErr=0  BER=0.4976  BERmask=0.4673
+%   帧602  起始 2496660  hdrErr=0  BER=0.499  BERmask=0.489
+%   帧603  起始 2499361  hdrErr=0  BER=0.4979  BERmask=0.468
+%   帧604  起始 2500873  hdrErr=0  BER=0.4995  BERmask=0.4898
+
+XTCL10H 000
+XTCL10H 001
+XTCL10H 002
+XTCL10H 003
+XTCL10H 004
+XTCL10H 005
+XTCL10H 006
+XTCL10H 007
+XTCL10H 008
+XTCL10H 009
+XTCL10H 010
+XTCL10H 011
+XTCL10H 012
+XTCL10H 013
+XTCL10H 014
+XTCL10H 015
+XTCL10H 016
+XTCL10H 017
+XTCL10H 018
+XTCL10H 019
+XTCL10H 020
+XTCL10H 021
+XTCL10H 022
+XTCL10H 023
+XTCL10H 024
+XTCL10H 025
+XTCL10H 026
+XTCL10H 027
+XTCL10H 028
+XTCL10H 029
+XTCL10H 030
+XTCL10H 031
+XTCL10H 032
+XTCL10H 033
+XTCL10H 034
+XTCL10H 035
+XTCL10H 036
+XTCL10H 037
+XTCL10H 038
+XTCL10H 039
+XTCL10H 040
+XTCL10H 041
+XTCL10H 042
+XTCL10H 043
+XTCL10H 044
+XTCL10H 045
+XTCL10H 046
+XTCL10H 047
+XTCL10H 048
+XTCL10H 049
+XTCL10H 050
+XTCL10H 051
+XTCL10H 052
+XTCL10H 053
+XTCL10H 054
+XTCL10H 055
+XTCL10H 056
+XTCL10H 057
+XTCL10H 058
+XTCL10H 059
+XTCL10H 060
+XTCL10H 061
+XTCL10H 062
+XTCL10H 063
+XTCL10H 064
+XTCL10H 065
+XTCL10H 066
+XTCL10H 067
+XTCL10H 068
+XTCL10H 069
+XTCL10H 070
+XTCL10H 071
+XTCL10H 072
+XTCL10H 073
+XTCL10H 074
+XTCL10H 075
+XTCL10H 076
+XTCL10H 077
+XTCL10H 078
+XTCL10H 079
+XTCL10H 080
+XTCL10H 081
+XTCL10H 082
+XTCL10H 083
+XTCL10H 084
+XTCL10H 085
+XTCL10H 086
+XTCL10H 087
+XTCL10H 088
+XTCL10H 089
+XTCL10H 090
+XTCL10H 091
+XTCL10H 092
+XTCL10H 093
+XTCL10H 094
+XTCL10H 095
+XTCL10H 096
+XTCL10H 097
+XTCL10H 098
+XTCL10H 099

@@ -1,0 +1,100 @@
+[live] RTL 采集：fc=420 MHz  Fs=2.4e+06  增益 20 dB  ppm=37  时长 30 s
+  500/6531 帧（2.3 s）峰值 0.488
+  1000/6531 帧（4.6 s）峰值 0.485
+  1500/6531 帧（6.9 s）峰值 0.472
+  2000/6531 帧（9.2 s）峰值 0.510
+  2500/6531 帧（11.5 s）峰值 0.431
+  3000/6531 帧（13.8 s）峰值 0.426
+  3500/6531 帧（16.1 s）峰值 0.413
+  4000/6531 帧（18.4 s）峰值 0.336
+  4500/6531 帧（20.7 s）峰值 0.361
+  5000/6531 帧（23.0 s）峰值 0.355
+  5500/6531 帧（25.3 s）峰值 0.343
+  6000/6531 帧（27.6 s）峰值 0.322
+  6500/6531 帧（29.9 s）峰值 0.304
+[live] 完成：实际 32.5 s，全程峰值 0.544，RMS 0.2967  电平健康
+[live] 原始数据已存 exam_live_420MHz_g20_20261224_102405.mat
+
+[live] 静态分析：中心偏移 -1.61 kHz，占用带宽 474 kHz → 符号率 ≈ 316 kBaud
+[process] Fs=2.4e+06 Hz  Rsym=300000 Baud  sps=8  输入 71997744 样本
+[process] 粗频偏(谱中心) ≈ -1.61 kHz   占用带宽 ≈ 474.0 kHz
+[process] 帧长定标（明文无关裁决）：2953 符号（得分 0.95）；推断口令 'Merry Christmas!'，21 字符/条（编号 3 位），40 条/帧
+[process] 帧同步：21724 峰中 1379 个通过 Barker 头校验；帧长 2953 符号（每帧 40 条报文），旋转 0.00 rad
+[process] 解码 1378 帧，最佳 BER=0（帧 1，起始编号 000），最佳帧首行: Merry Christmas! 000\n
+
+══════════ 考核答案表（实收 20261224_102405）══════════
+中心频率： 420 MHz -1.61 kHz
+带宽：占用 474 kHz
+符号速率：≈ 316 kBaud
+脉冲成型：升余弦 RC β=0.5
+帧结构：每帧 2953 符号 = 26 bit 头 + 40 条报文（口令 Merry Christmas!）
+解码：1378 帧，真锁 1371 帧，最佳 BER=0
+══════════════════════════════════════════
+
+----- 最佳帧解码文本（起始编号 000）-----
+Merry Christmas! 000
+Merry Christmas! 001
+Merry Christmas! 002
+Merry Christmas! 003
+Merry Christmas! 004
+Merry Christmas! 005
+Merry Christmas! 006
+Merry Christmas! 007
+Merry Christmas! 008
+Merry Christmas! 009
+Merry Christmas! 010
+Merry Christmas! 011
+Merry Christmas! 012
+Merry Christmas! 013
+Merry Christmas! 014
+Merry Christmas! 015
+Merry Christmas! 016
+Merry Christmas! 017
+Merry Christmas! 018
+Merry Christmas! 019
+Merry Christmas! 020
+Merry Christmas! 021
+Merry Christmas! 022
+Merry Christmas! 023
+Merry Christmas! 024
+Merry Christmas! 025
+Merry Christmas! 026
+Merry Christmas! 027
+Merry Christmas! 028
+Merry Christmas! 029
+Merry Christmas! 030
+Merry Christmas! 031
+Merry Christmas! 032
+Merry Christmas! 033
+Merry Christmas! 034
+Merry Christmas! 035
+Merry Christmas! 036
+Merry Christmas! 037
+Merry Christmas! 038
+Merry Christmas! 039
+------------------------------------------------------
+全部产出已存 figs_live_20261224_102405
+=== exam_live done ===
+
+R = 
+
+  包含以下字段的 struct:
+
+         cOffEst: -1.6113e+03
+            spec: [1x1 struct]
+            xRaw: [71997744x1 double]
+            yRrc: [17999436x1 double]
+            ySym: [8999713x1 double]
+           yCarr: [8999713x1 double]
+     detectedMsg: 'Merry Christmas!'
+      detectedML: 21
+          digitW: 3
+         corrAbs: [8999725x1 double]
+           peaks: [1625 4578 7531 10484 13437 16390 19343 22296 25249 28202 31155 34108 37061 40014 42967 45920 48873 51826 57732 60685 63638 ... ] (1x1379 double)
+       frameSize: 2953
+            NMsg: 40
+          frames: [1x1378 struct]
+         berBest: 0
+    bestFrameIdx: 1
+         variant: '前导相位基准 -2.36 rad；帧长 2953 符号（40 条/帧，口令 Merry Christmas!）；逐帧解扰'
+
