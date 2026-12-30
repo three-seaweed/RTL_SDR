@@ -87,10 +87,12 @@ rx.disp.sTim = [rx.disp.sTim; s];                     % 定时后/载波前符�
 rx.disp.sTim = rx.disp.sTim(max(1, end-2999):end);
 [v, rx] = qpsk_rt_carrier(rx, s);
 if ~isempty(v)
-    if isempty(rx.sym)
-        rx.symBase = rx.car.kOut;
-    else
-        assert(rx.car.kOut == rx.symBase + numel(rx.sym), 'qpsk_rt: 符号流不连续');
+    if isempty(rx.sym) || rx.car.kOut ~= rx.symBase + numel(rx.sym)
+        rx.symBase = rx.car.kOut;                  % 空缓冲或断号：从新位置重建（pend 帧作废）
+        if ~isempty(rx.sym)
+            warning('qpsk_rt: 符号流不连续，重置符号缓冲');
+            rx.sym = complex(zeros(0,1));  rx.pend = zeros(0, 3);  rx.locked = false;  rx.miss = 0;
+        end
     end
     rx.sym = [rx.sym; v]; %#ok<AGROW>
     rx.disp.v = rx.sym(max(1, end-2999):end);

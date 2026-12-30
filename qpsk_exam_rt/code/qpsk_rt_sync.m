@@ -46,8 +46,12 @@ mFront = mStart;                                % 开环搜索前沿（试过且
 nIter = 0;
 while true
     nIter = nIter + 1;
-    if nIter > 20*ceil((kLast - mStart + 1)/max(L, 1)) + 100
-        error('qpsk_rt_sync: 搜索循环失控（迭代 %d 次）', nIter);   % 防御：正常每帧一次迭代
+    if nIter > 50 + 3*ceil((kLast - mStart + 1)/max(L, 1))
+        % 防御上限（正常每帧一次迭代，远到不了）：优雅降级而不是崩溃——
+        % 解锁并交给上层的连续无效帧监测 / 下块重新搜索
+        warning('qpsk_rt_sync: 搜索迭代超限（%d 次），本块放弃并解锁', nIter);
+        rx.locked = false;  rx.pend = zeros(0, 3);  rx.streak = 0;
+        break
     end
     if ~isempty(rx.pend), break; end            % 有帧在等载荷：后面的先不动
     if rx.locked
@@ -97,6 +101,8 @@ while true
         % 只有结构完好的帧才建立锁定（假峰偶然通过 13 位头校验时会被结构校验挡住）
         q = find(candStrong(1 : min(numel(ca), qi(kLast - Lb + 1))));
         q = q(b0 + q - 1 >= mFront);            % 只试搜索前沿之后的峰
+        [~, o] = sort(ca(q), 'descend');  q = q(o);
+        q = q(1:min(end, 20));                  % 每轮只试最强的 20 个峰（垃圾模式下限耗）
         hit = false;
         for qq = q(:).'
             [rx, F, hit] = localTry(rx, b0 + qq - 1, ca(qq), false);
@@ -106,7 +112,7 @@ while true
         rx = localLock(rx, F);
         if ~isempty(F)
             fr = [fr, F]; %#ok<AGROW>
-            if ~F.valid, mFront = F.start + Lb; end   % 结构损坏的峰：跳过，不再重试（否则死循环）
+            mFront = F.start + L;                    % 无论有效与否，前沿跳过整帧（防止同峰重试/死循环）
         end
     end
 end
@@ -178,16 +184,17 @@ F.cntMode = '+NMsg';  if ~isnan(F.cnt) && ~isnan(rx.lastCnt) && mod(F.cnt - rx.l
 rx.nFr = rx.nFr + 1;  st.nFr = st.nFr + 1;
 if ~F.valid
     st.nInvalid = st.nInvalid + 1;  rx.streak = 0;
+    rx.invalRun = rx.invalRun + 1;                 % 连续无效帧计数（错频点/协议不符时触发重捕）
 elseif F.nErr == 0
     st.nClean = st.nClean + 1;
     if gap == 0, rx.streak = rx.streak + 1; else, rx.streak = 0; end
+rx.invalRun = 0;
 else
-    st.nErr = st.nErr + 1;  rx.streak = 0;
+    st.nErr = st.nErr + 1;  rx.streak = 0;  rx.invalRun = 0;
 end
 if gap > 0, st.nGap = st.nGap + 1; end
 if resync, st.nResync = st.nResync + 1; end
 rx.maxStreak = max(rx.maxStreak, rx.streak);
-if F.valid, rx.lastCnt = F.cnt;  end
-if isfinite(h) && h > 0, rx.hRef = 0.9*rx.hRef + 0.1*h; end   % 峰高基准慢跟随（抗慢衰落）
+if F.valid, rx.lastCnt = F.cnt;  end   % 峰高基准用定标值固定不变：EMA 跟随会被低峰污染
 rx.stat = st;
 end

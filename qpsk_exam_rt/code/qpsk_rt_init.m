@@ -52,7 +52,7 @@ rx.pend = zeros(0, 3);                  % 等待载荷到齐的帧（绝对起�
 rx.pred = 0;  rx.locked = false;  rx.miss = 0;  rx.lastCnt = NaN;  rx.hRef = [];
 rx.prm = [];                            % 协议参数（定标结果）
 rx.calNext = 0;  rx.calTries = 0;
-rx.nFr = 0;  rx.streak = 0;  rx.maxStreak = 0;
+rx.nFr = 0;  rx.streak = 0;  rx.maxStreak = 0;  rx.invalRun = 0;
 rx.stat = struct('nBlk', 0, 'nFr', 0, 'nClean', 0, 'nErr', 0, 'nInvalid', 0, 'nMiss', 0, ...
     'nResync', 0, 'nGap', 0, 'procT', []);
 rx.spec = [];  rx.acqInfo = [];

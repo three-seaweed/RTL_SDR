@@ -17,9 +17,14 @@ C = rx.car.C;  Wa = rx.car.Wa;  car = rx.car;
 v = complex(zeros(0,1));
 if isempty(s), return, end
 if any(~isfinite(s)), s(~isfinite(s)) = 0; end    % 非有限样本（异常输入）置零，不污染轨迹
-if ~isempty(car.carry)
-    assert(rx.kOut == car.kCar + numel(car.carry), 'qpsk_rt: 载波级输入不连续');
-else
+if ~isempty(car.carry) && rx.kOut ~= car.kCar + numel(car.carry)
+    % 符号流断号（理论上不该发生）：丢弃缓存从新位置重来，不中断整场接收
+    warning('qpsk_rt: 载波级输入不连续（期望 %d 得到 %d），重置缓存', ...
+        car.kCar + numel(car.carry), rx.kOut);
+    car.carry = complex(zeros(0,1));  car.ok = false;
+    car.thTail = zeros(0, 1);  car.kTail = zeros(0, 1);
+end
+if isempty(car.carry)
     car.kCar = rx.kOut;
 end
 sAll = [car.carry; s(:)];

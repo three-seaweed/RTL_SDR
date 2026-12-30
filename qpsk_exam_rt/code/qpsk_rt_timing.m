@@ -51,17 +51,18 @@ if kE < rx.kNext
 end
 k = (rx.kNext:kE).';
 pos = N*(k + phiNew + epsNew*k) - m0 + 1;          % yAll 域 1 基位置
-cut = find(pos >= 2, 1);
-if isempty(cut), rx.yPre = yAll;  return, end
-k = k(cut:end);  pos = pos(cut:end);
+pos = min(max(pos, 2), numel(yAll) - 2);           % 钳位到插值窗内：模型块间跳变时宁可
+                                                   % 个别符号取样点被钳（轻微失真），也不跳过
+                                                   % 符号——跳号会打断符号流连续性（载波级断言）
 i = floor(pos);  f = pos - i;
 y0 = yAll(i-1);  y1 = yAll(i);  y2 = yAll(i+1);  y3 = yAll(i+2);
 s = y1 + 0.5*f.*(y2 - y0 + f.*(2*y0 - 5*y1 + 4*y2 - y3 + f.*(3*(y1 - y2) + y3 - y0)));
 rx.kOut = k(1);
 
-% ---- 保留尾部：下一个符号位置前 2 个样本起 ----
+% ---- 保留尾部：下一符号位置前 N+3 个样本起（余量须覆盖一个符号周期 + 定时模型
+% 块间修正的跳变，只留 2 个样本时弱信号下首符号会落窗 外被跳过 → 符号流断号）----
 posN = N*((kE+1) + phiNew + epsNew*(kE+1)) - m0 + 1;
-iKeep = max(1, floor(posN) - 2);
+iKeep = max(1, floor(posN) - (N + 3));
 rx.yPre = yAll(iKeep:end);
 rx.mAbs = m0 + iKeep - 1;
 rx.kNext = kE + 1;

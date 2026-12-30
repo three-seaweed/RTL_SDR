@@ -26,7 +26,7 @@ for rc = 1:2
     thr = 0.45 * max(ca);
     locMax = ca > [0; ca(1:end-1)] & ca >= [ca(2:end); 0];
     cand = find(locMax & ca > thr);
-    cand = cand(cand >= Lb);
+    cand = cand(cand >= Lb & cand <= numel(v));   % 头校验需要 m0..m0+Lb−1 全在缓冲内
     if isempty(cand), passPk = [];  passCa = []; else
     % 头校验向量化：所有候选的 13 个前导符号组成矩阵，一次算相位与 chips
         H = v(cand(:) - Lb + 1 + (0:Lb-1));               % nCand × LB，第 i 行 = v(m0..m0+Lb−1)
