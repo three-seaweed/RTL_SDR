@@ -35,7 +35,7 @@ if isempty(opt.out)
     [~, baseName] = fileparts(matFile);
     opt.out = fullfile('figs_real', baseName);
 end
-if ~exist(opt.out, 'dir'), mkdir(opt.out); end
+if ~isfolder(opt.out), mkdir(opt.out); end
 qpsk_figures(R, 'out', opt.out);
 writeTexts(R, opt.out, matFile, fc, opt, lvl);
 disp('=== exam_live done ===');

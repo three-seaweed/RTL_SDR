@@ -9,7 +9,7 @@ CFG.MatlabPath = 'D:\Program Files\MATLAB\R2024a\bin\matlab.exe';  % MATLAB 主�
 % ══════ 采集与解调默认值（均可被 qpsk_exam 的名称-值参数覆盖）══════
 CFG.gainDb   = 20;     % RTL 手动增益 dB（峰值>0.95 降、<0.05 升）
 CFG.ppm      = 34;     % dongle 晶振频偏校正（换 dongle 需重新标定；2026-12-29 这只用 34）
-CFG.durS     = 60;     % 实时采集时长 s
+CFG.durS     = 15;     % 实时采集时长 s
 CFG.Fs       = 2.4e6;  % 默认采集采样率（须为符号率偶数倍：200k→12sps、300k→8sps；500k 用 2.0e6）
 CFG.MsgHead  = '';     % 口令；'' = 自动从信号推断（推荐）
 CFG.SecLimit = 12;     % 离线解调取前多少秒（快验）；[] = 全时长

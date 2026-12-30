@@ -14,7 +14,7 @@ if nargin < 2 || isempty(f2), f2 = 320e6; end
 opt = qpsk_opts(struct(), varargin{:});
 Fs = opt.fs;  frameLen = 11024;
 
-if ~exist('logs', 'dir'), mkdir('logs'); end
+if ~isfolder('logs'), mkdir('logs'); end
 stamp = datestr(now, 'yyyymmdd_HHMMSS'); %#ok<DATSTR>
 fidL = fopen(fullfile('logs', ['scan_new_band_' stamp '.txt']), 'w');
 

@@ -51,7 +51,7 @@ fprintf('下一步解调：qpsk_exam(''offline'', ''%s'')\n', matFile);
 fprintf('------------------------------------------\n');
 
 % 指标存 txt
-if ~exist('logs', 'dir'), mkdir('logs'); end
+if ~isfolder('logs'), mkdir('logs'); end
 [~, matName] = fileparts(matFile);
 txtFile = fullfile('logs', ['capture_' matName '.txt']);
 fid = fopen(txtFile, 'w');

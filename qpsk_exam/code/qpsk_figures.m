@@ -25,6 +25,7 @@ if ischar(R) || isstring(R)
 end
 opt = qpsk_opts(struct(), varargin{:});
 if ischar(opt.which), opt.which = {opt.which}; end
+if ~isfolder(opt.out), mkdir(opt.out); end             % 图种单独调用时也保证目录在
 outs = struct();
 for w = opt.which
     switch lower(w{1})
@@ -46,20 +47,22 @@ req = {'spec', 'bw3', 'bw3Idx', 'bw3Ref'};
 if ~hasfields(R, req), f = ''; return; end
 sp = R.spec;
 fig = figure('Visible','off','Position',[60 60 1000 480]);
-plot(sp.f/1e3, sp.pdb, 'Color', [.72 .72 .72]); hold on;
-plot(sp.f/1e3, sp.pdbS, 'b', 'LineWidth', 1.3);
+plot(sp.f/1e3, sp.pdb, 'Color', [0.65 0.85 0.65]); hold on;   % 原始谱：淡绿
+plot(sp.f/1e3, sp.pdbS, 'Color', [0.85 0.1 0.1], 'LineWidth', 1.3);  % 平滑谱：红
 yl = ylim;
 patch([sp.f(sp.iL) sp.f(sp.iR) sp.f(sp.iR) sp.f(sp.iL)]/1e3, ...
     [yl(1) yl(1) yl(2) yl(2)], 'g', 'FaceAlpha', .08, 'EdgeColor', 'none');
-xline(sp.center/1e3, 'r--', sprintf('中心 %+.2f kHz', sp.center/1e3));
+xline(sp.center/1e3, 'r--');
 plot(sp.f(R.bw3Idx)/1e3, [R.bw3Ref R.bw3Ref], 'm-', 'LineWidth', 1.2);
-beta = 0.5;  if isfield(R, 'Beta'), beta = R.Beta; end
-text(sp.center/1e3, yl(1)+0.9*(yl(2)-yl(1)), ...
-    sprintf('占用 %.0f kHz / 3dB %.0f kHz → Rsym≈%g kBaud, %s β=%g', ...
-    sp.occBW/1e3, R.bw3/1e3, R.Rsym/1e3, R.pulseTag, beta), ...
-    'HorizontalAlignment', 'center', 'BackgroundColor', 'w');
 grid on; xlabel('相对调谐中心频率 (kHz)'); ylabel('PSD (dB)');
-title('接收基带功率谱（参数估计依据）');
+title('接收基带功率谱');
+% 测量结果统一放右上角（不遮挡谱形）
+beta = 0.5;  if isfield(R, 'Beta'), beta = R.Beta; end
+txt = sprintf('中心偏移 %+.2f kHz\n占用带宽 %.0f kHz\n3dB 带宽 %.0f kHz\nRsym \\approx %g kBaud\n%s \\beta=%g', ...
+    sp.center/1e3, sp.occBW/1e3, R.bw3/1e3, R.Rsym/1e3, R.pulseTag, beta);
+text(0.985, 0.95, txt, 'Units', 'normalized', 'HorizontalAlignment', 'right', ...
+    'VerticalAlignment', 'top', 'FontSize', 9, 'BackgroundColor', 'w', ...
+    'EdgeColor', [0.6 0.6 0.6], 'Margin', 3);
 f = savepng(fig, fullfile(opt.out, 'fig1_spectrum.png'));
 end
 
@@ -67,13 +70,13 @@ end
 function f = figConst(R, opt)
 if ~hasfields(R, {'yRrc', 'ySym'}), f = ''; return; end
 f = {};
-f{end+1} = mkSc(R.yRrc(1:min(end,opt.nscat)), opt.out, 'fig4_const_afterRRC', '匹配滤波后（2 样本/符号）');
-f{end+1} = mkSc(R.ySym(1:min(end,opt.nscat)), opt.out, 'fig5_const_afterTiming', '定时恢复后（符号率采样）');
+f{end+1} = mkSc(R.yRrc(1:min(end,opt.nscat)), opt.out, 'fig4_const_afterRRC', '匹配滤波后');
+f{end+1} = mkSc(R.ySym(1:min(end,opt.nscat)), opt.out, 'fig5_const_afterTiming', '定时恢复后');
 if hasfields(R, {'yCarr','frames','frameSize','bestFrameIdx'}) && ~isempty(R.frames) ...
         && ~any(isnan([R.frameSize R.bestFrameIdx]))
     m0 = R.frames(R.bestFrameIdx).start;
     f{end+1} = mkSc(R.yCarr(m0:min(m0+R.frameSize-1,end)), opt.out, 'fig6_const_afterCarrier', ...
-        sprintf('载波恢复+帧同步后（最佳帧 %d 符号）', R.frameSize));
+        sprintf('载波恢复后，帧 %d 符号', R.frameSize));
 end
 end
 
@@ -138,8 +141,8 @@ xline(0, 'r--', 'LineWidth', 1.2);
 xline(1, 'r--', 'LineWidth', 1.2);
 grid on; box on;
 xlabel('符号内时间（符号）'); ylabel('归一化 I 路幅度');
-title(sprintf('匹配滤波后 I 路眼图：%d 轨迹 × %d 样本/符号（局部 CFO %+.1f Hz）', ...
-    min(eyeTraces,nT), eyeSPS, cOffLoc));
+title(sprintf('匹配滤波后 I 路眼图：%d 轨迹 × %d 样本/符号', ...
+    min(eyeTraces,nT), eyeSPS));
 xlim([tSym(1) tSym(end)]);
 f = savepng(fig, fullfile(opt.out, 'fig7_eye.png'));
 end
@@ -163,7 +166,7 @@ pk = R.peaks(R.peaks <= n8);
 plot(pk-12, ca(pk), 'r^', 'MarkerFaceColor', 'r', 'MarkerSize', 7);
 yline(thr, 'k:', sprintf('门限 %.2f', thr));
 grid on; xlabel('符号序号'); ylabel('归一化 |相关|');
-title(sprintf('全窗口概览（红三角=通过头校验，共 %d 帧）', numel(R.peaks)));
+title('全窗口概览');
 legend('背景', '真峰', '通过校验峰', 'Location', 'northeast');
 subplot(1,2,2);
 p1 = R.peaks(1);
@@ -199,15 +202,15 @@ if ~isempty(opt.berstart)
     fr = (1:n)';
     fr = fr(idx);
     bers = bers(idx);
-    ttl = sprintf(['每帧报文体误码率示意（第 %d–%d 帧，共 %d 帧；全量 <1%% %d 帧、' ...
-        '<10%% %d 帧，最佳 BER=%.4g，口令 ''%s''）'], ...
+    ttl = sprintf(['每帧报文体误码率示意：第 %d–%d 帧，共 %d 帧，全量 <1%% 有 %d 帧，' ...
+        '<10%% 有 %d 帧，最佳 BER=%.4g，口令 %s'], ...
         fr(1), fr(end), n, sum([R.frames.berMask] < 0.01), ...
         sum([R.frames.berMask] < 0.1), R.berBest, R.detectedMsg);
 else
     fr = 1:n;
-    ttl = sprintf(['每帧报文体误码率：共 %d 帧，真锁 %d 帧（%.1f%%），最佳 BER=%.4g，' ...
-        '帧长 %d 符号，口令 ''%s'''], n, sum(bers < 0.01), 100*sum(bers < 0.01)/max(1,n), ...
-        R.berBest, R.frameSize, R.detectedMsg);
+    ttl = sprintf(['每帧报文体误码率：共 %d 帧，真锁 %d 帧，占比 %.1f%%，' ...
+        '最佳 BER=%.4g，帧长 %d 符号，口令 %s'], n, sum(bers < 0.01), ...
+        100*sum(bers < 0.01)/max(1,n), R.berBest, R.frameSize, R.detectedMsg);
 end
 fig = figure('Visible','off','Position',[60 60 1000 460]);
 stem(fr, max(bers, 1e-4), 'filled', 'Color', [.2 .4 .8]); hold on;
@@ -229,8 +232,8 @@ fig = figure('Visible','off','Position',[60 60 1000 440]);
 plot(t, R.cfoTrack/1e3, 'b.-', 'MarkerSize', 12); hold on;
 yline(mean(R.cfoTrack,'omitnan')/1e3, 'k--', '均值');
 grid on; xlabel('时间 (s)'); ylabel('谱中心偏移 (kHz)');
-title(sprintf('分段谱中心轨迹：均值 %+.0f Hz，极差 %.0f Hz（每段 %.2f s）', ...
-    mean(R.cfoTrack,'omitnan'), max(R.cfoTrack)-min(R.cfoTrack), segDur));
+title(sprintf('分段谱中心轨迹：均值 %+.0f Hz，极差 %.0f Hz', ...
+    mean(R.cfoTrack,'omitnan'), max(R.cfoTrack)-min(R.cfoTrack)));
 f = savepng(fig, fullfile(opt.out, 'fig_cfo_track.png'));
 end
 
@@ -249,8 +252,10 @@ fprintf('[figs] %s\n', path);
 end
 
 function path = mkSc(y, outDir, name, ttl)
+% 红十字 = 理想 QPSK 判决点 (±√2/2, ±√2/2)：接收链把平均功率归一到 1、
+% 相位模糊用 Barker 帧头校正后，同步良好的符号簇应恰好落在四个十字上。
 fig = figure('Visible','off','Position',[60 60 560 520]);
-plot(real(y), imag(y), '.', 'MarkerSize', 3); grid on; axis square;
+plot(real(y), imag(y), 'y.', 'MarkerSize', 4); grid on; axis square;
 hold on; plot(sqrt(2)/2*[1 -1 1 -1], sqrt(2)/2*[1 1 -1 -1], 'r+', ...
     'LineWidth', 1.6, 'MarkerSize', 12);
 xlabel('I'); ylabel('Q'); title(ttl); xlim([-2.2 2.2]); ylim([-2.2 2.2]);

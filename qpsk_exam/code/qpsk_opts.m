@@ -13,11 +13,11 @@ def.sec      = CFG.SecLimit;  % 离线解调取前多少 s；[] = 全时长
 def.beta     = 0.5;           % 发端滚降系数
 def.span     = 10;            % RRC 滤波器跨度（符号）
 def.out      = '';            % 产出目录；'' = 默认规则
-def.which    = {{'spectrum','const','eye','corr','ber','cfo'}};  % 出图集合
+def.which    = {{'spectrum','const','eye','cfo'}};  % 出图集合（corr/ber 需要时显式给）
 def.traces   = 300;           % 眼图轨迹数
 def.eyespan  = 2;             % 眼图每条轨迹跨几个符号
 def.alpha    = 0.10;          % 眼图轨迹透明度
-def.nscat    = 2e5;           % 星座图点数
+def.nscat    = 2000;          % 星座图点数
 def.berstart = [];            % BER 图起始帧号；[] = 全量
 def.bershow  = 60;            % BER 图画多少帧（berstart 给定时生效）
 def.f1       = 310e6;         % 扫描起点

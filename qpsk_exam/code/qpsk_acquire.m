@@ -45,7 +45,7 @@ end
 lvl = struct('peak', peakAll, 'rms', rmsAll, 'gainDb', gainDb);
 
 x = double(xAll);
-if ~exist('data', 'dir'), mkdir('data'); end
+if ~isfolder('data'), mkdir('data'); end
 matFile = fullfile('data', sprintf('exam_live_%.4gMHz_g%d_%s.mat', fc/1e6, gainDb, stamp));
 x16 = int16(xAll * 32767);
 FsADC = Fs;
