@@ -1,44 +1,50 @@
-function scan_new_band()
-%SCAN_NEW_BAND 新考核信号频带扫描：310–320 MHz 找基础版 + 426 MHz 复核提高版
-% 用法（根目录）：matlab -batch "addpath('code'); scan_new_band"
-%   或：powershell -ExecutionPolicy Bypass -File run_scan_new.ps1
-% 每个频点抓 ~0.28 s @2.4 MS/s（增益/ppm 取自 config.m，与 exam_live 一致），测
-% 谱峰超出底噪 dB、占用带宽与谱中心；命中点加长驻留（1.26 s）精测并给出
-% 采样率建议（sps 必须为偶数）；提高版按 426.000 MHz 两次复核
-% （外测 426.0747 MHz → 预期谱中心偏移 ≈ +74.7 kHz）。
-% 产出：logs\scan_new_band_<时间戳>.txt
+function out = scan_new_band(f1, f2, varargin)
+%SCAN_NEW_BAND 频带扫描找信号：逐频点测占用带宽/谱中心，命中点精测并给采样率建议
+%
+%   out = scan_new_band(f1, f2, 'Name', Value, ...)
+%
+% f1/f2 扫描起止频率 [Hz]（默认 310–320 MHz，步进 2 MHz）；未命中自动扩围 ±4 MHz
+% 并把增益提高 20 dB 重扫一遍。参数（见 qpsk_opts）：
+%   'extra' 附加复核频点（如已外测的提高版 426e6；A/B 两次看稳定性）
+%   'gain'/'ppm'/'fs' 采集参数（缺省取 config.m，与实收一致）
+% 每个频点驻留 ~0.28 s @2.4 MS/s；命中（峰值超底噪 10 dB 且占用 >120 kHz）加长
+% 驻留 1.26 s 精测。产出：logs\scan_new_band_<时间戳>.txt。
+if nargin < 1 || isempty(f1), f1 = 310e6; end
+if nargin < 2 || isempty(f2), f2 = 320e6; end
+opt = qpsk_opts(struct(), varargin{:});
+Fs = opt.fs;  frameLen = 11024;
 
 if ~exist('logs', 'dir'), mkdir('logs'); end
-CFG = config();  gainDb = CFG.gainDb; ppm = CFG.ppm; Fs = 2.4e6; frameLen = 11024;
 stamp = datestr(now, 'yyyymmdd_HHMMSS'); %#ok<DATSTR>
 fidL = fopen(fullfile('logs', ['scan_new_band_' stamp '.txt']), 'w');
 
-plog(fidL, '=== scan_new_band %s：Fs=%.1f MS/s，增益 %d dB，ppm=%d ===', ...
-    stamp, Fs/1e6, gainDb, ppm);
+plog(fidL, '=== scan_new_band %s：%.0f–%.0f MHz，Fs=%.1f MS/s，增益 %d dB，ppm=%d ===', ...
+    stamp, f1/1e6, f2/1e6, Fs/1e6, opt.gain, opt.ppm);
 
 rx = comm.SDRRTLReceiver('SampleRate', Fs, 'EnableTunerAGC', false, ...
-    'TunerGain', gainDb, 'FrequencyCorrection', ppm, ...
+    'TunerGain', opt.gain, 'FrequencyCorrection', opt.ppm, ...
     'OutputDataType', 'double', 'SamplesPerFrame', frameLen);
 
-% ---- 1) 310–320 MHz 扫描（步进 2 MHz，驻留 0.28 s）----
-plog(fidL, '---- 第 1 遍扫描 310–320 MHz（增益 %d dB）----', gainDb);
+% ---- 1) 第一遍扫描（步进 2 MHz，驻留 0.28 s）----
+plog(fidL, '---- 第 1 遍扫描 %.0f–%.0f MHz（增益 %d dB）----', f1/1e6, f2/1e6, opt.gain);
 plog(fidL, '%10s %+12s %10s %10s %10s %8s', 'fc/MHz', 'center/kHz', ...
     'occ/kHz', 'Rsym/kBd', 'peak/dB', 'rms');
 hits = zeros(0, 4);
-for fc = (310:2:320)*1e6
+for fc = (f1/1e6:2:f2/1e6)*1e6
     [cOff, occ, peakEx, rmsV] = probe(rx, fc, 60, Fs, frameLen);
     det = peakEx > 10 && occ > 120e3;
     tag = ''; if det, tag = '  <== 命中'; end
     plog(fidL, '%10.1f %+12.2f %10.1f %10.1f %10.1f %8.4f%s', ...
-        fc/1e6, cOff/1e3, occ/1e3, occ/1.5e3, peakEx, rmsV, tag);
+        fc/1e6, cOff/1e3, occ/1e3, occ/1.5e3, peakEx, rmsV, tag);   % Rsym 粗估按 β=0.5
     if det, hits(end+1, :) = [fc cOff occ peakEx]; end %#ok<AGROW>
 end
 
-% ---- 2) 未命中则扩围 306–324 MHz 并提增益重扫 ----
+% ---- 2) 未命中则扩围 ±4 MHz 并提增益重扫 ----
 if isempty(hits)
-    plog(fidL, '---- 未命中：扩围 306–324 MHz，增益提至 %d dB 重扫 ----', gainDb + 20);
-    release(rx);  rx.TunerGain = gainDb + 20;
-    for fc = (306:2:324)*1e6
+    plog(fidL, '---- 未命中：扩围 %.0f–%.0f MHz，增益提至 %d dB 重扫 ----', ...
+        (f1-4e6)/1e6, (f2+4e6)/1e6, opt.gain + 20);
+    release(rx);  rx.TunerGain = opt.gain + 20;
+    for fc = ((f1-4e6)/1e6:2:(f2+4e6)/1e6)*1e6
         [cOff, occ, peakEx, rmsV] = probe(rx, fc, 60, Fs, frameLen);
         det = peakEx > 10 && occ > 120e3;
         tag = ''; if det, tag = '  <== 命中'; end
@@ -50,24 +56,28 @@ end
 
 % ---- 3) 命中点精测（0.1 MHz 栅格归并，驻留 1.26 s）----
 if isempty(hits)
-    plog(fidL, '!! 306–330 MHz 全频段未发现占用>120 kHz 的信号——请确认发信机已开机');
+    plog(fidL, '!! %.0f–%.0f MHz 全频段未发现占用>120 kHz 的信号——请确认发信机已开机', ...
+        (f1-4e6)/1e6, (f2+4e6)/1e6);
 else
     seen = [];
     for ih = 1:size(hits, 1)
         fcT = round((hits(ih, 1) + hits(ih, 2)) / 1e5) * 1e5;   % 真实中心归 0.1 MHz 栅格
         if any(abs(seen - fcT) < 1e5), continue; end
         seen(end+1) = fcT; %#ok<AGROW>
-        report(rx, fidL, sprintf('基础版精测%d', ih), fcT, 550, Fs, frameLen);
+        report(rx, fidL, sprintf('命中精测%d', ih), fcT, 550, Fs, frameLen);
     end
 end
 
-% ---- 4) 提高版复核 @426.000 MHz（外测 426.0747 → 预期偏移 ≈ +74.7 kHz）----
-plog(fidL, '---- 提高版复核 @426.000 MHz（A/B 两次看稳定性）----');
-report(rx, fidL, '提高版A', 426.0e6, 550, Fs, frameLen);
-report(rx, fidL, '提高版B', 426.0e6, 550, Fs, frameLen);
+% ---- 4) 附加复核频点（A/B 两次看稳定性；如提高版外测 426.0747 → 调 426.000 预期偏移 +74.7 kHz）----
+if ~isempty(opt.extra)
+    plog(fidL, '---- 附加复核 @%.4f MHz（A/B 两次看稳定性）----', opt.extra/1e6);
+    report(rx, fidL, '复核A', opt.extra, 550, Fs, frameLen);
+    report(rx, fidL, '复核B', opt.extra, 550, Fs, frameLen);
+end
 
 release(rx);
 fclose(fidL);
+out = struct('hits', hits, 'log', fullfile('logs', ['scan_new_band_' stamp '.txt']));
 disp('SCAN_DONE');
 end
 

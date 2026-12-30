@@ -32,3 +32,7 @@ __pycache__/
 # ---- qpsk_exam 录制数据与本机工具 ----
 qpsk_exam/data/
 qpsk_exam/tools/
+
+# ---- qpsk_exam 文档与报告（本地保存，不入库）----
+qpsk_exam/docs/
+qpsk_exam/report/

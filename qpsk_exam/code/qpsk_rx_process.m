@@ -54,36 +54,20 @@ end
 x = x(:) - mean(x);
 x = x / sqrt(mean(abs(x).^2));
 
-%% ---------- 2. 粗频偏估计 ----------
-nfft = min(16384, 2^nextpow2(numel(x)));
-[pxx, f] = pwelch(x, hann(nfft), nfft/2, nfft, Fs, 'centered');
-pdb  = 10*log10(pxx + eps);
-pdbS  = movmean(pdb, max(9,  round(30e3/(Fs/nfft))));   % 30 kHz 平滑（带宽/中心）
-pdbS2 = movmean(pdb, max(5,  round(5e3 /(Fs/nfft))));   % 5 kHz 平滑（3dB 带宽）
-edgeN  = round(numel(f)/6);
-floorDb = median([pdbS(1:edgeN); pdbS(end-edgeN+1:end)]);
-inBand  = pdbS > floorDb + 6;
-[~, imax] = max(pdbS);
-iL = imax; while iL > 1             && inBand(iL-1), iL = iL - 1; end
-iR = imax; while iR < numel(inBand) && inBand(iR+1), iR = iR + 1; end
-cOffEst = (f(iL) + f(iR)) / 2;
+%% ---------- 2. 粗频偏估计（带宽标定唯一实现在 qpsk_spec_measure） ----------
+S = qpsk_spec_measure(x, Fs);
+R.spec = S;
+cOffEst = S.center;
 R.cOffEst = cOffEst;
-R.spec = struct('f', f, 'pdb', pdb, 'pdbS', pdbS, 'pdbS2', pdbS2, ...
-    'floorDb', floorDb, 'iL', iL, 'iR', iR, 'imax', imax, ...
-    'occBW', f(iR)-f(iL), 'center', cOffEst);
+R.Fs = Fs;                                           % 画图（眼图换算 sps）与诊断要用
 if P.Verbose
     fprintf('[process] 粗频偏(谱中心) ≈ %+.2f kHz   占用带宽 ≈ %.1f kHz\n', ...
-        cOffEst/1e3, (f(iR)-f(iL))/1e3);
+        cOffEst/1e3, S.occBW/1e3);
 end
 
 %% ---------- 2.5 符号率推定（谱宽粗估 → 包络谱线精测 → 最近偶数 sps） ----------
 if isempty(P.Rsym)
-    RsEst = R.spec.occBW / (1 + P.Beta);              % 谱宽法粗估（实录偏宽 0~7%，sps 大时可能舍入到错档）
-    [RsLine, lineDb] = localSymRateLine(x, Fs, RsEst); % |x|² 谱线法精测（RRC 成形有谱线；RC 无 → 退回粗估）
-    sps   = 2*round(Fs / (2*RsLine));                 % 收端 RRC 解抽要求偶数 sps
-    assert(sps >= 2 && sps <= 64, ...
-        'qpsk_rx_process: 自动推定异常——占用 %.1f kHz @Fs=%.4g', R.spec.occBW/1e3, Fs);
-    P.Rsym = Fs / sps;
+    [P.Rsym, sps, RsEst, RsLine, lineDb] = qpsk_estimate_rs(x, Fs, P.Beta, S.occBW);
     R.RsEstBw = RsEst;  R.RsLine = RsLine;  R.RsLineDb = lineDb;
     if P.Verbose
         if lineDb >= 6
@@ -94,38 +78,27 @@ if isempty(P.Rsym)
                 RsEst/1e3, P.Rsym/1e3, sps);
         end
     end
+else
+    R.RsEstBw = [];  R.RsLine = [];  R.RsLineDb = NaN;   % 显式给定 Rsym：无推定信息
 end
 spIn = round(Fs / P.Rsym);
 assert(abs(Fs/P.Rsym - spIn) < 1e-9, 'Fs/Rsym 必须为整数');
 assert(mod(spIn, 2) == 0, 'Fs/Rsym 须为偶数（RRC 匹配滤波 sps→sps/2 解抽），当前 sps=%d', spIn);
-R.Rsym = P.Rsym;  R.sps = spIn;
+R.Rsym = P.Rsym;  R.sps = spIn;  R.Beta = P.Beta;
 
-%% ---------- 2.7 频谱形状 → 带宽测量 + 发端成形判别 ----------
-% 发端 RC 成形：功率谱 ∝ RC²(f)，B3dB≈0.86·Rsym、B6dB≈1.0·Rsym、|f|=0.6·Rsym 处 ≈ −14 dB；
-% 发端 RRC 成形：功率谱 ∝ RC(f)， B3dB≈1.0·Rsym、 B6dB≈1.17·Rsym、|f|=0.6·Rsym 处 ≈ −7 dB（β=0.5）。
-% 带宽比对两种成形区分度小（实录信道展宽后 RC 的 B6dB 也会到 1.08），主判据用滚降沿电平rolloffDb。
-% 参考电平取平顶区（|f|<0.2·Rsym）的中位数；过零点从占用带边缘向内搜（避开去直流留下的中心凹陷）
-sp    = R.spec;
-flat  = abs(sp.f - sp.center) < 0.2*P.Rsym;
-refDb = median(sp.pdbS2(flat));
-[fL3, fR3] = localCrossWidth(sp.f, sp.pdbS2, sp.iL, sp.iR, refDb - 3);
-[fL6, fR6] = localCrossWidth(sp.f, sp.pdbS2, sp.iL, sp.iR, refDb - 6);
-R.bw3 = fR3 - fL3;   R.bw6 = fR6 - fL6;
-R.bw3Ratio = R.bw3 / P.Rsym;   R.bw6Ratio = R.bw6 / P.Rsym;
-R.bw3Ref = refDb - 3;   R.bw3Idx = [find(sp.f >= fL3, 1), find(sp.f >= fR3, 1) - 1];
-roll = abs(abs(sp.f - sp.center) - 0.6*P.Rsym) < 0.05*P.Rsym;
-R.rolloffDb = mean(sp.pdbS2(roll)) - refDb;
-if R.rolloffDb > -10
-    R.pulse = '根升余弦 RRC';  R.pulseTag = 'RRC';
-else
-    R.pulse = '升余弦 RC';     R.pulseTag = 'RC';
-end
+%% ---------- 2.7 频谱形状 → 带宽测量 + 发端成形判别（口径见 qpsk_spec_measure） ----------
+S2 = qpsk_spec_measure(x, Fs, P.Rsym, P.Beta);
+R.bw3 = S2.bw3;   R.bw6 = S2.bw6;
+R.bw3Ratio = S2.bw3Ratio;      R.bw6Ratio = S2.bw6Ratio;
+R.bw3Ref = S2.bw3Ref;          R.bw3Idx = S2.bw3Idx;
+R.rolloffDb = S2.rolloffDb;    R.pulse = S2.pulse;  R.pulseTag = S2.pulseTag;
 if P.Verbose
-    fprintf('[process] 3dB 带宽 %.1f kHz（÷符号率 %.2f），6dB 带宽 %.1f kHz（÷符号率 %.2f），滚降沿 0.6·Rsym 处 %.1f dB → 发端成形判为 %s（判据 RRC≈−7 dB，RC≈−14 dB，阈值 −10）\n', ...
-        R.bw3/1e3, R.bw3Ratio, R.bw6/1e3, R.bw6Ratio, R.rolloffDb, R.pulse);
+    fprintf('[process] 3dB 带宽 %.1f kHz（÷符号率 %.2f），6dB 带宽 %.1f kHz（÷符号率 %.2f），滚降沿 %.2f·Rsym 处 %.1f dB → 发端成形判为 %s（判据 RRC≈−7 dB，RC≈−14 dB，阈值 −10）\n', ...
+        R.bw3/1e3, R.bw3Ratio, R.bw6/1e3, R.bw6Ratio, ...
+        (1-P.Beta)/2 + 0.7*P.Beta, R.rolloffDb, R.pulse);
 end
 
-%% ---------- 2.6 频率扰动检测（分段谱中心轨迹） ----------
+%% ---------- 2.6 频率扰动检测（分段谱中心轨迹，测量口径与 §2 相同） ----------
 % 每段独立测谱中心得轨迹；极差超阈值 → 第 4 步改用分段补偿（对付频率扰动）。
 % 稳定信号轨迹波动仅百 Hz 量级，不会误触发。
 nSeg = 30;
@@ -135,19 +108,9 @@ if Lseg < round(1.9*Fs)                % 每段约 2 s：短段谱估计噪声�
     Lseg = floor(numel(x)/nSeg);
 end
 cTrk = nan(nSeg,1);
-nfftS = min(8192, 2^nextpow2(Lseg));
 for k = 1:nSeg
-    seg = x((k-1)*Lseg + (1:Lseg));  seg = seg - mean(seg);
-    [pxx2, f2] = pwelch(seg, hann(nfftS), nfftS/2, nfftS, Fs, 'centered');
-    pdb2  = 10*log10(pxx2 + eps);
-    pdb2S = movmean(pdb2, max(9, round(30e3/(Fs/nfftS))));
-    edgeN2 = round(numel(f2)/6);
-    fl2  = median([pdb2S(1:edgeN2); pdb2S(end-edgeN2+1:end)]);
-    inB2 = pdb2S > fl2 + 6;
-    [~, im2] = max(pdb2S);
-    iL2 = im2; while iL2 > 1           && inB2(iL2-1), iL2 = iL2 - 1; end
-    iR2 = im2; while iR2 < numel(inB2) && inB2(iR2+1), iR2 = iR2 + 1; end
-    cTrk(k) = (f2(iL2) + f2(iR2)) / 2;
+    seg = x((k-1)*Lseg + (1:Lseg));
+    cTrk(k) = qpsk_spec_measure(seg, Fs).center;
 end
 R.cfoTrack = cTrk;
 R.cfoDrift = max(cTrk) - min(cTrk);
@@ -524,34 +487,6 @@ for ii = 1:numel(pos)
     end
 end
 keep = sort(keep);
-end
-
-function [fL, fR] = localCrossWidth(f, pdb, iL0, iR0, lvl)
-% 从占用带边缘（iL0 / iR0）向内找平滑谱 pdb 首次达到 lvl 的交点（线性插值），返回左右频率
-iL = iL0;  while iL < numel(pdb) && pdb(iL) < lvl, iL = iL + 1; end
-iR = iR0;  while iR > 1          && pdb(iR) < lvl, iR = iR - 1; end
-fL = f(iL);  fR = f(iR);
-if iL > 1 && pdb(iL) ~= pdb(iL-1)
-    fL = f(iL-1) + (lvl - pdb(iL-1)) * (f(iL) - f(iL-1)) / (pdb(iL) - pdb(iL-1));
-end
-if iR < numel(pdb) && pdb(iR) ~= pdb(iR+1)
-    fR = f(iR+1) + (lvl - pdb(iR+1)) * (f(iR) - f(iR+1)) / (pdb(iR) - pdb(iR+1));
-end
-end
-
-function [Rs, lineDb] = localSymRateLine(x, Fs, RsEst)
-% 符号率谱线法：|x|² 去均值后的功率谱在 f=Rsym 处有离散谱线——线性调制信号的包络平方
-% 按符号周期起伏（ excess bandwidth 越大谱线越强；实录 RC 信号高出 70 dB，合成 RRC 46 dB）。
-% 在粗估值 ±25% 内找最高谱线；返回谱线频率与"峰高出本段中位数"的 dB 数（< 6 dB 视为不可信 → 退回粗估）。
-p = abs(x).^2;  p = p - mean(p);
-nfft = 2^min(20, max(14, round(log2(numel(p)/8))));   % 段长 ≈ 总长/8，Welch 多段平均压连续谱
-[pxx, f] = pwelch(p, hann(nfft), nfft/2, nfft, Fs, 'onesided');
-sel = f > 0.75*RsEst & f < 1.25*RsEst;
-ps = pxx(sel);  fs = f(sel);
-[pm, im] = max(ps);
-lineDb = 10*log10(pm / median(ps));
-Rs = fs(im);
-if lineDb < 6, Rs = RsEst; end
 end
 
 function txt = localDecodeFrame(yCarr, m0, L, Lb, ref0, gBits, descramC, icBits)
