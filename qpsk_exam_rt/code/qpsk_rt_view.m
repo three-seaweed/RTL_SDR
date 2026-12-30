@@ -20,31 +20,31 @@ if ~isfield(opt, 'visible'), opt.visible = usejava('desktop'); end
 if isempty(V)
     V = struct();
     V.fig = figure('Name', 'QPSK RT Demod Monitor', 'NumberTitle', 'off', ...
-        'Position', [40 40 1330 780], 'Color', 'w', 'Visible', tern(opt.visible, 'on', 'off'), ...
+        'Position', [30 30 1560 860], 'Color', 'w', 'Visible', tern(opt.visible, 'on', 'off'), ...
         'CloseRequestFcn', @(~, ~) setappdata(groot, 'qpsk_rt_stop', true));
     V.hStop = uicontrol(V.fig, 'Style', 'pushbutton', 'String', 'Stop', ...
-        'Position', [15 735 90 32], 'FontSize', 11, 'Callback', @(~, ~) setappdata(groot, 'qpsk_rt_stop', true));
-    V.hStat = uicontrol(V.fig, 'Style', 'text', 'Position', [115 700 1200 67], ...
+        'Position', [15 815 90 32], 'FontSize', 11, 'Callback', @(~, ~) setappdata(groot, 'qpsk_rt_stop', true));
+    V.hStat = uicontrol(V.fig, 'Style', 'text', 'Position', [120 780 1420 67], ...
         'FontSize', 10, 'FontName', 'Consolas', 'HorizontalAlignment', 'left', ...
         'BackgroundColor', [0.95 0.97 1.0]);
-    V.hList = uicontrol(V.fig, 'Style', 'listbox', 'Position', [15 15 700 675], ...
+    V.hList = uicontrol(V.fig, 'Style', 'listbox', 'Position', [15 15 620 755], ...
         'FontSize', 11, 'FontName', 'Consolas', 'Max', 2, 'Min', 0, 'Value', 1);
-    V.hQ = uicontrol(V.fig, 'Style', 'text', 'Position', [740 700 575 67], ...
+    V.hQ = uicontrol(V.fig, 'Style', 'text', 'Position', [650 780 890 67], ...
         'FontSize', 9, 'FontName', 'Consolas', 'HorizontalAlignment', 'left', ...
         'BackgroundColor', [0.95 0.97 1.0]);
 
     % ---- 右上：三个星座图（定时后 / 载波后 / 最新帧）----
-    [V.axT, V.lT] = mkConstAx(V.fig, [0.575 0.615 0.135 0.28], 'After timing (1 sps)');
-    [V.axC, V.lC] = mkConstAx(V.fig, [0.725 0.615 0.135 0.28], 'After carrier');
-    [V.axF0, V.lF0] = mkConstAx(V.fig, [0.875 0.615 0.115 0.28], 'Latest frame');
+    [V.axT, V.lT] = mkConstAx(V.fig, [0.435 0.60 0.175 0.33], 'After timing (1 sps)');
+    [V.axC, V.lC] = mkConstAx(V.fig, [0.635 0.60 0.175 0.33], 'After carrier');
+    [V.axF0, V.lF0] = mkConstAx(V.fig, [0.835 0.60 0.145 0.33], 'Latest frame');
     % ---- 右中：帧质量条 ----
-    V.axF = axes('Parent', V.fig, 'Position', [0.575 0.36 0.415 0.20]); hold(V.axF, 'on');
+    V.axF = axes('Parent', V.fig, 'Position', [0.435 0.355 0.545 0.19]); hold(V.axF, 'on');
     V.lF = plot(V.axF, NaN, NaN, 'g.', 'MarkerSize', 7);
     ylim(V.axF, [-0.5 3.5]); xlim(V.axF, [0 300]);
     set(V.axF, 'YTick', [0 1 2 3], 'YTickLabel', {'clean', 'errs', 'dropped', 'missed'}, 'FontSize', 8);
     xlabel(V.axF, 'frame #', 'FontSize', 8); title(V.axF, 'Frame quality (last 300)', 'FontSize', 9);
     % ---- 右下：功率谱 ----
-    V.axS = axes('Parent', V.fig, 'Position', [0.575 0.07 0.415 0.24]); hold(V.axS, 'on');
+    V.axS = axes('Parent', V.fig, 'Position', [0.435 0.06 0.545 0.25]); hold(V.axS, 'on');
     V.lS = plot(V.axS, NaN, NaN, 'b', 'LineWidth', 1.0);
     grid(V.axS, 'on'); xlabel(V.axS, 'freq offset (kHz)'); ylabel(V.axS, 'PSD (dB)');
     title(V.axS, 'RX spectrum (latest block)', 'FontSize', 9);
@@ -134,7 +134,7 @@ end
 
 function [ax, l] = mkConstAx(fig, pos, ttl)
 ax = axes('Parent', fig, 'Position', pos); hold(ax, 'on');
-l = plot(ax, NaN, NaN, 'y.', 'MarkerSize', 4);
+l = plot(ax, NaN, NaN, 'y.', 'MarkerSize', 10);
 plot(ax, sqrt(2)/2*[1 -1 1 -1], sqrt(2)/2*[1 1 -1 -1], 'r+', 'LineWidth', 1.5, 'MarkerSize', 10);
 axis(ax, 'square'); xlim(ax, [-2.2 2.2]); ylim(ax, [-2.2 2.2]); grid(ax, 'on');
 xlabel(ax, 'I', 'FontSize', 8); ylabel(ax, 'Q', 'FontSize', 8);

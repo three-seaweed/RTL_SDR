@@ -82,9 +82,11 @@ end
 % ---- 定时（O&M 前馈 + 三次插值）----
 [s, rx] = qpsk_rt_timing(rx, yNew);
 
-% ---- 载波（判决引导相位轨迹）----
-rx.disp.sTim = [rx.disp.sTim; s];                     % 定时后/载波前符号（窗口星座用）
+% ---- 显示缓存：定时后符号（窗口星座用）----
+rx.disp.sTim = [rx.disp.sTim; s];
 rx.disp.sTim = rx.disp.sTim(max(1, end-2999):end);
+
+% ---- 载波（判决引导相位轨迹）----
 [v, rx] = qpsk_rt_carrier(rx, s);
 if ~isempty(v)
     if isempty(rx.sym) || rx.car.kOut ~= rx.symBase + numel(rx.sym)
