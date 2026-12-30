@@ -1,18 +1,18 @@
 % exam_live.m —— 【方向 A：实发实收一条龙】考试实战入口
-% 用法：
-%   R = exam_live                                   % 默认 450 MHz / 20 dB / ppm37 / 60 s / 口令自动
-%   R = exam_live(420e6, 20, 37, 60)                 % 指定频率/增益/校正/时长
-%   R = exam_live(500e6, 20, 37, 60, '', 2.0e6)      % 500 kBaud 信号：FsADC 用 2 MS/s（sps=4）
-%   R = exam_live(420e6, 20, 37, 60, '口令')         % 已知口令时直接指定
+% 用法（正式入口走 config.m：run_basic_live / run_adv_live）：
+%   R = exam_live(316e6, 20, 34, 60, '', 2.4e6)      % 基础版 200 kBaud：2.4 MS/s（sps=12）
+%   R = exam_live(426e6, 20, 34, 60, '', 2.4e6)      % 提高版 300 kBaud：2.4 MS/s（sps=8）
+%   R = exam_live(426e6, 20, 34, 60, '口令', 2.4e6)  % 已知口令时直接指定
+%   R = exam_live(316e6, 20, 34, 10)                 % 快验：只采 10 s
 % 流程：RTL 采集 → 存原始 mat → 静态分析（频谱+第一问参数）→ 解调（符号率/口令全部自动）
 %       → 全部图 + decoded.txt + summary.txt → figs_live_<时间戳>/ 目录
 % 依赖：qpsk_rx_process.m（同目录）；RTL-SDR 插在 Windows 侧
-% 注意：FsADC 须为符号率的偶数倍（RRC 滤波 sps→sps/2 解抽）：300 kBaud→2.4M(8sps)、
-%       500 kBaud→2.0M(4sps)；AGC 关闭；峰值 >0.95 会提示降增益
+% 注意：FsADC 须为符号率的偶数倍（RRC 滤波 sps→sps/2 解抽）：200 kBaud→2.4M(12sps)、
+%       300 kBaud→2.4M(8sps)、500 kBaud→2.0M(4sps)；AGC 关闭；峰值 >0.95 会提示降增益
 function R = exam_live(fc, gainDb, ppm, durS, msgHead, FsADC)
-if nargin < 1 || isempty(fc),     fc = 450e6;  end
+if nargin < 1 || isempty(fc),     fc = 316e6;  end
 if nargin < 2 || isempty(gainDb), gainDb = 20; end
-if nargin < 3 || isempty(ppm),    ppm = 37;    end   % 当日 dongle 标定值！
+if nargin < 3 || isempty(ppm),    ppm = 34;    end   % 当前 dongle 标定值（正式值在 config.m）
 if nargin < 4 || isempty(durS),   durS = 60;   end
 if nargin < 5, msgHead = ''; end                     % '' = 自动推断口令
 if nargin < 6 || isempty(FsADC),  FsADC = 2.4e6; end
@@ -93,10 +93,16 @@ end
 sp = R.spec;
 fprintf('\n══════════ 考核答案表（实收 %s）══════════\n', stamp);
 fprintf('中心频率： %.4g MHz %+.2f kHz\n', fc/1e6, sp.center/1e3);
-fprintf('带宽：占用 %.0f kHz\n', sp.occBW/1e3);
-fprintf('符号速率：占用/(1+β) ≈ %.0f kBaud → 判定 %g kBaud\n', ...
-    sp.occBW/1.5e3, R.Rsym/1e3);
-fprintf('脉冲成型：升余弦 RC β=0.5\n');
+fprintf('带宽：占用 %.0f kHz；3dB %.0f kHz；6dB %.0f kHz\n', sp.occBW/1e3, R.bw3/1e3, R.bw6/1e3);
+if R.RsLineDb >= 6
+    fprintf('符号速率：谱宽粗估 %.0f kBaud → 包络谱线 %.3f kHz（高出 %.0f dB）→ 判定 %g kBaud（%d 样本/符号）\n', ...
+        R.RsEstBw/1e3, R.RsLine/1e3, R.RsLineDb, R.Rsym/1e3, R.sps);
+else
+    fprintf('符号速率：谱宽粗估 %.0f kBaud（无包络谱线：RC 成形）→ 判定 %g kBaud（%d 样本/符号）\n', ...
+        R.RsEstBw/1e3, R.Rsym/1e3, R.sps);
+end
+fprintf('脉冲成形：%s β=0.5（滚降沿 0.6·Rsym 处 %.1f dB；判据 RRC≈−7 dB，RC≈−14 dB，阈值 −10）\n', ...
+    R.pulse, R.rolloffDb);
 fprintf('帧结构：每帧 %d 符号 = 26 bit 头 + %d 条报文（口令 %s）\n', ...
     R.frameSize, R.NMsg, R.detectedMsg);
 bers = [R.frames.berMask];
@@ -152,8 +158,10 @@ fclose(fid);
 fid = fopen(fullfile(outDir, 'summary.txt'), 'w');
 fprintf(fid, 'fc=%.6g MHz\nppm=%d\n增益=%d dB\n峰值=%.3f\nRMS=%.4f\n', ...
     fc/1e6, ppm, gainDb, peakAll, rmsAll);
-fprintf(fid, '占用带宽=%.1f kHz\n帧符号数=%d\n口令=%s\n每帧报文=%d\n', ...
-    occBW/1e3, R.frameSize, R.detectedMsg, R.NMsg);
+fprintf(fid, '占用带宽=%.1f kHz\n3dB带宽=%.1f kHz\n6dB带宽=%.1f kHz\n符号速率=%g kBaud（包络谱线 %.3f kHz）\n脉冲成形=%s（滚降沿 %.1f dB）\n', ...
+    occBW/1e3, R.bw3/1e3, R.bw6/1e3, R.Rsym/1e3, R.RsLine/1e3, R.pulse, R.rolloffDb);
+fprintf(fid, '帧符号数=%d\n口令=%s\n每帧报文=%d\n', ...
+    R.frameSize, R.detectedMsg, R.NMsg);
 fprintf(fid, '解码帧数=%d\n最佳BER=%.6g\n', numel(R.frames), R.berBest);
 fclose(fid);
 

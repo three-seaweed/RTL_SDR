@@ -8,7 +8,7 @@ Simulink 系列实验遵循 desktopSDR 教材 *Software Defined Radio using MATL
 
 | 目录 | 内容 | 主要入口 |
 |---|---|---|
-| [`qpsk_exam/`](qpsk_exam/) | 《通信系统建模与仿真》QPSK 现场考核实战包：Barker13×2 帧同步、RRC 匹配滤波、分段 CFO 补偿、解扰搜索，420/500 MHz 两代考核信号全自动解调（BER=0） | `run_420_offline.m`、`run_500_offline.m`、`run_exam.ps1` |
+| [`qpsk_exam/`](qpsk_exam/) | 《通信系统建模与仿真》QPSK 现场考核实战包：Barker13×2 帧同步、RRC 匹配滤波、分段 CFO 补偿、解扰初相搜索，420/500 MHz 两代考核信号全自动解调（BER=0）；已适配新考核参数（基础版 316 MHz / 200 kBaud、提高版 426 MHz / 300 kBaud） | `run_exam.ps1`、`run_basic_offline.m`、`run_adv_offline.m` |
 | [`ppm/`](ppm/) | RTL-SDR 晶振频偏（ppm）测量：FM 广播台标定法、单音法、频段扫描，实测 +37~+40 ppm | `code/measure_ppm_fm.m` |
 | [`simulink/`](simulink/) | desktopSDR 书 Simulink 路线实验：`01_freq_offset` 频偏测量与校正、`02_rrc_matched` RRC 成形/匹配滤波、眼图、误码率 | 各子目录 `README.md` |
 | [`fm/`](fm/) | FM 立体声广播解调与左右声道分离：共轭相乘法鉴频、Kaiser 窗 FIR 滤波器组、19/38 kHz 导频相干提取 | `matlab/run_fm_demod.m` |
@@ -25,7 +25,7 @@ Simulink 系列实验遵循 desktopSDR 教材 *Software Defined Radio using MATL
 
 **FM 复基带 IQ 分析（`fm_iq_analysis/`）**：采集 103.9 MHz 广播台的复包络信号，分析时域波形、功率谱对称性与正交性，自动估计新设备的载波频偏。
 
-**QPSK 现场考核（`qpsk_exam/`）**：针对 450/420/500 MHz 三代考核信号的完整接收实战包。420 MHz 基础信号与 500 MHz 提高难度信号（带频率扰动）均全自动解出，BER=0。配套考试实战手册、代码导读与考核报告。
+**QPSK 现场考核（`qpsk_exam/`）**：针对 450/420/500 MHz 三代考核信号的完整接收实战包。420 MHz 基础信号与 500 MHz 提高难度信号（带频率扰动）均全自动解出，BER=0。配套代码导读、考试实战手册与考核报告。2026-12-29 起适配新一场考核参数（基础版 316 MHz / 200 kBaud、提高版 426 MHz / 300 kBaud）：符号率改为谱线法精测（避免 12 样本/符号下的奇数抽取）、帧同步先头校验再非极大值抑制（防假峰挤掉真帧）、新增合成信号无硬件自检 `sim_check.m` 与新频带扫描 `scan_new_band.m`，旧考核两条录制保留用于回归验证。
 
 ## 环境要求
 
@@ -39,4 +39,4 @@ Simulink 系列实验遵循 desktopSDR 教材 *Software Defined Radio using MATL
 
 - `fm/data/rtl_data.mat`（74 MB）与根目录 `data/` 下的原始录波未入库，可按 `docs/` 中的采集方法重新录制；
 - `fm_iq_analysis/analyze_fm_iq.m` 在无实测数据时自动生成仿真 FM 复基带信号，克隆后可直接运行；
-- `qpsk_exam/` 的考核信号录制文件已移出仓库，重新采集入口为 `run_capture.m`，参数集中在 `config.m`。
+- `qpsk_exam/` 的考核信号录制文件已移出仓库，重新采集入口为 `run_capture.m`，参数集中在 `config.m`；`qpsk_exam/tools/` 下的 Zadig 驱动安装器为二进制工具，同样不入库（官方发布页可下载）。

@@ -1,0 +1,12 @@
+frame  1: n=11024 peak=0.0247 rms=0.0096 dc=0.0068
+frame  2: n=11024 peak=0.0247 rms=0.0096 dc=0.0066
+frame  3: n=11024 peak=0.0234 rms=0.0095 dc=0.0066
+frame  4: n=11024 peak=0.0247 rms=0.0096 dc=0.0067
+frame  5: n=11024 peak=0.0247 rms=0.0096 dc=0.0066
+frame  6: n=11024 peak=0.0247 rms=0.0096 dc=0.0067
+frame  7: n=11024 peak=0.0247 rms=0.0096 dc=0.0067
+frame  8: n=11024 peak=0.0247 rms=0.0095 dc=0.0066
+frame  9: n=11024 peak=0.0234 rms=0.0096 dc=0.0067
+frame 10: n=11024 peak=0.0282 rms=0.0096 dc=0.0067
+elapsed 3.0 s for 10 frames (nominal 0.046 s)
+=== SELFTEST OK ===

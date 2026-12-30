@@ -11,7 +11,7 @@ function capture_cuinan_60s(gainDb, ppm, fc, FsADC)
 % 输出：qpsk<fc>_<增益>_<时间戳>.mat + cuinan_capture_<增益>_<时间戳>.png/.txt
 
 if nargin < 1, gainDb = 40; end
-if nargin < 2, ppm = 37; end
+if nargin < 2, ppm = 34; end   % 当前 dongle 标定值（正式值在 config.m）
 if nargin < 3 || isempty(fc), fc = 450e6; end
 if nargin < 4 || isempty(FsADC), FsADC = 2.4e6; end
 tagG = sprintf('g%d', gainDb);

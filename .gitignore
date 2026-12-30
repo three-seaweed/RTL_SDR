@@ -28,3 +28,7 @@ __pycache__/
 # ---- 本机配置 ----
 .zcode/
 .vscode/
+
+# ---- qpsk_exam 录制数据与本机工具 ----
+qpsk_exam/data/
+qpsk_exam/tools/

@@ -26,20 +26,20 @@ P = struct('Rsym', [], 'Message', msgHead, 'NMsg', []);   % Rsym 留空=占用�
 R = qpsk_rx_process(x, Fs, P);
 
 %% ---------- 考核答案表（第一问） ----------
-sp = R.spec;
-p3 = prctile(sp.pdbS2(sp.iL:sp.iR), 90) - 3;      % 平台顶 90 分位（抗谱顶起伏）
-jL = find(sp.pdbS2(sp.iL:sp.imax) >= p3, 1, 'first') + sp.iL - 1;
-if isempty(jL), jL = sp.iL; end
-jR = find(sp.pdbS2(sp.iR:-1:sp.imax) >= p3, 1, 'first'); jR = sp.iR - jR + 1;
-if isempty(jR), jR = sp.iR; end
-bw3 = sp.f(jR) - sp.f(jL);
+sp = R.spec;  bw3 = R.bw3;  bw6 = R.bw6;      % 带宽与成形判别在 qpsk_rx_process 2.7 节
 
 fprintf('\n══════════ 考核答案表（第一问）══════════\n');
 fprintf('中心频率： %.4g MHz %+.2f kHz（调谐频率 + 谱中心偏移）\n', S.fc/1e6, sp.center/1e3);
-fprintf('带宽：占用 %.0f kHz；3dB %.0f kHz\n', sp.occBW/1e3, bw3/1e3);
-fprintf('符号速率：占用/(1+β) ≈ %.0f kBaud → 判定 %g kBaud\n', ...
-    sp.occBW/1.5e3, R.Rsym/1e3);
-fprintf('脉冲成型：升余弦 RC β=0.5（发端）；收端 RRC 匹配\n');
+fprintf('带宽：占用 %.0f kHz；3dB %.0f kHz；6dB %.0f kHz\n', sp.occBW/1e3, bw3/1e3, bw6/1e3);
+if R.RsLineDb >= 6
+    fprintf('符号速率：谱宽粗估 %.0f kBaud → 包络谱线 %.3f kHz（高出 %.0f dB）→ 判定 %g kBaud（%d 样本/符号）\n', ...
+        R.RsEstBw/1e3, R.RsLine/1e3, R.RsLineDb, R.Rsym/1e3, R.sps);
+else
+    fprintf('符号速率：谱宽粗估 %.0f kBaud（无包络谱线：RC 成形）→ 判定 %g kBaud（%d 样本/符号）\n', ...
+        R.RsEstBw/1e3, R.Rsym/1e3, R.sps);
+end
+fprintf('脉冲成形：%s β=0.5（滚降沿 0.6·Rsym 处 %.1f dB；判据 RRC≈−7 dB，RC≈−14 dB，阈值 −10）\n', ...
+    R.pulse, R.rolloffDb);
 if isempty(R.frames)
     fprintf('未解出帧！粗频偏估计 %.2f kHz\n', R.cOffEst/1e3);
     disp('=== exam_offline done（失败）===');
@@ -65,10 +65,11 @@ yl = ylim;
 patch([sp.f(sp.iL) sp.f(sp.iR) sp.f(sp.iR) sp.f(sp.iL)]/1e3, ...
     [yl(1) yl(1) yl(2) yl(2)], 'g', 'FaceAlpha', .08, 'EdgeColor', 'none');
 xline(sp.center/1e3, 'r--', sprintf('中心 %+.2f kHz', sp.center/1e3));
+jL = R.bw3Idx(1);  jR = R.bw3Idx(2);  p3 = R.bw3Ref;
 plot([sp.f(jL) sp.f(jR)]/1e3, [p3 p3], 'm-', 'LineWidth', 1.2);
 text(sp.center/1e3, yl(1)+0.9*(yl(2)-yl(1)), ...
-    sprintf('占用 %.0f kHz / 3dB %.0f kHz → Rsym≈%g kBaud, RC β=0.5', ...
-    sp.occBW/1e3, bw3/1e3, R.Rsym/1e3), 'HorizontalAlignment', 'center', ...
+    sprintf('占用 %.0f kHz / 3dB %.0f kHz → Rsym≈%g kBaud, %s β=0.5', ...
+    sp.occBW/1e3, bw3/1e3, R.Rsym/1e3, R.pulseTag), 'HorizontalAlignment', 'center', ...
     'BackgroundColor', 'w');
 grid on; xlabel('相对调谐中心频率 (kHz)'); ylabel('PSD (dB)');
 title('接收基带功率谱（参数估计依据）');
@@ -119,10 +120,10 @@ fclose(fid);
 
 fid = fopen(fullfile(outDir, 'summary.txt'), 'w');
 fprintf(fid, '文件=%s\nfc=%.6g MHz\nppm=%d\n增益=%d dB\n', matFile, S.fc/1e6, S.ppm, S.gainDb);
-fprintf(fid, '中心偏移=%+.2f Hz\n占用带宽=%.1f kHz\n3dB带宽=%.1f kHz\n', ...
-    sp.center, sp.occBW/1e3, bw3/1e3);
-fprintf(fid, '符号速率=%g kBaud\n帧符号数=%d\n口令=%s\n每帧报文=%d 条\n', ...
-    R.Rsym/1e3, R.frameSize, R.detectedMsg, R.NMsg);
+fprintf(fid, '中心偏移=%+.2f Hz\n占用带宽=%.1f kHz\n3dB带宽=%.1f kHz\n6dB带宽=%.1f kHz\n', ...
+    sp.center, sp.occBW/1e3, bw3/1e3, bw6/1e3);
+fprintf(fid, '符号速率=%g kBaud（包络谱线 %.3f kHz）\n脉冲成形=%s（滚降沿 %.1f dB；3dB/符号率 %.2f，6dB/符号率 %.2f）\n帧符号数=%d\n口令=%s\n每帧报文=%d 条\n', ...
+    R.Rsym/1e3, R.RsLine/1e3, R.pulse, R.rolloffDb, R.bw3Ratio, R.bw6Ratio, R.frameSize, R.detectedMsg, R.NMsg);
 fprintf(fid, '解码帧数=%d\n最佳BER=%.6g\n', numel(R.frames), R.berBest);
 fclose(fid);
 

@@ -1,12 +1,17 @@
-# ===== QPSK 考核一键启动（PowerShell）=====
+﻿# ===== QPSK 考核一键启动（PowerShell）=====
 # 用法（在本文件夹打开 PowerShell）：
-#   powershell -ExecutionPolicy Bypass -File run_exam.ps1              # 默认解调 420 普通信号
-#   powershell -ExecutionPolicy Bypass -File run_exam.ps1 -Target 500  # 解调 500 提升信号
-#   powershell -ExecutionPolicy Bypass -File run_exam.ps1 -Target live420   # 实时采集 420
+#   powershell -ExecutionPolicy Bypass -File run_exam.ps1                        # 默认：实收基础版 316 MHz / 200 kBaud
+#   powershell -ExecutionPolicy Bypass -File run_exam.ps1 -Target adv            # 实收提高版 426 MHz / 300 kBaud
+#   powershell -ExecutionPolicy Bypass -File run_exam.ps1 -Target basic_offline  # 离线解调基础版录制（自动取最新）
+#   powershell -ExecutionPolicy Bypass -File run_exam.ps1 -Target adv_offline    # 离线解调提高版录制（自动取最新）
+#   -Target capture / capture_adv  只采集 + 静态分析（不解调）
+#   -Target simcheck               无硬件回归：合成 RRC-QPSK 过一遍接收链
+#   -Target reg420 / reg500        上次考核录制回归
 # MATLAB 路径等所有参数统一在 config.m 里修改（本脚本自动读取）。
+# 注意：本文件须保持 UTF-8 BOM 保存，否则 Windows PowerShell 5.1 会按 ANSI 读中文导致解析错误。
 
 param(
-    [string]$Target = "420"    # 420 / 500 / live420 / live500 / capture
+    [string]$Target = "basic"    # basic / adv / basic_offline / adv_offline / capture / capture_adv / simcheck / reg420 / reg500
 )
 
 $ErrorActionPreference = "Stop"
@@ -27,12 +32,16 @@ if (-not (Test-Path $MatlabPath)) {
 }
 
 switch ($Target) {
-    "420"     { $Cmd = "addpath('code'); CFG = config(); R = exam_offline(CFG.Mat420, CFG.SecLimit, CFG.MsgHead)";  $Log = "run_420_offline.log" }
-    "500"     { $Cmd = "addpath('code'); CFG = config(); R = exam_offline(CFG.Mat500, CFG.SecLimit, CFG.MsgHead)";  $Log = "run_500_offline.log" }
-    "live420" { $Cmd = "addpath('code'); CFG = config(); R = exam_live(CFG.fc420, CFG.gainDb, CFG.ppm, CFG.durS, CFG.MsgHead, CFG.Fs420)"; $Log = "run_420_live.log" }
-    "live500" { $Cmd = "addpath('code'); CFG = config(); R = exam_live(CFG.fc500, CFG.gainDb, CFG.ppm, CFG.durS, CFG.MsgHead, CFG.Fs500)"; $Log = "run_500_live.log" }
-    "capture" { $Cmd = "addpath('code'); CFG = config(); capture_cuinan_60s(CFG.gainDb, CFG.ppm, CFG.fc420, CFG.Fs420)"; $Log = "run_capture.log" }
-    default   { Write-Host "未知 Target：$Target（可用 420 / 500 / live420 / live500 / capture）"; exit 1 }
+    "basic"         { $Cmd = "run_basic_live";     $Log = "run_basic_live.log" }
+    "adv"           { $Cmd = "run_adv_live";       $Log = "run_adv_live.log" }
+    "basic_offline" { $Cmd = "run_basic_offline";  $Log = "run_basic_offline.log" }
+    "adv_offline"   { $Cmd = "run_adv_offline";    $Log = "run_adv_offline.log" }
+    "capture"       { $Cmd = "run_capture";        $Log = "run_capture.log" }
+    "capture_adv"   { $Cmd = "addpath('code'); CFG = config(); capture_cuinan_60s(CFG.gainDb, CFG.ppm, CFG.fcAdv, CFG.FsAdv)"; $Log = "run_capture_adv.log" }
+    "simcheck"      { $Cmd = "addpath('code'); out = sim_check; assert(out.ok, 'sim_check 未通过');"; $Log = "run_simcheck.log" }
+    "reg420"        { $Cmd = "run_420_offline";    $Log = "run_420_offline.log" }
+    "reg500"        { $Cmd = "run_500_offline";    $Log = "run_500_offline.log" }
+    default         { Write-Host "未知 Target：$Target（可用 basic / adv / basic_offline / adv_offline / capture / capture_adv / simcheck / reg420 / reg500）"; exit 1 }
 }
 
 Write-Host "MATLAB：$MatlabPath"

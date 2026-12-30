@@ -5,12 +5,15 @@ function R = qpsk_rx_process(x, Fs, P)
 %
 % 输入：
 %   x  —— 复基带列向量（RTL-SDR 采集或回放数据，任意总长）
-%   Fs —— 采样率 [Hz]（需满足 Fs/Rsym 为整数，如 2.4e6/300e3=8、2.0e6/500e3=4）
+%   Fs —— 采样率 [Hz]（需满足 Fs/Rsym 为整数，如 2.4e6/200e3=12、2.4e6/300e3=8、2.0e6/500e3=4）
 %   P  —— 参数结构体（缺省字段自动补全；P.Rsym 留空 = 由占用带宽自动推定；
 %         P.NMsg 留空 = 由相关峰间距自动定标帧长）
 %
 % 输出 R：
 %   .cOffEst 频谱法粗测信号中心偏移 Hz（粗载波频偏）
+%   .RsEstBw/.RsLine/.RsLineDb  符号率：谱宽粗估 / 包络谱线精测 / 谱线显著度 dB
+%   .bw3/.bw6/.bw3Ratio/.bw6Ratio/.rolloffDb  3dB/6dB 带宽、与符号率之比、滚降沿电平 dB
+%   .pulse/.pulseTag  发端成形判别（RC / RRC）；.bw3Idx/.bw3Ref  3dB 交点索引与电平（画图用）
 %   .spec    功率谱（.f .pdb .pdbS(30k平滑) .pdbS2(5k平滑) .floorDb .iL .iR .imax .occBW .center）
 %   .xRaw/.yRrc/.ySym/.yCarr  各节点信号
 %   .corrAbs/.peaks   前导相关峰
@@ -73,21 +76,54 @@ if P.Verbose
         cOffEst/1e3, (f(iR)-f(iL))/1e3);
 end
 
-%% ---------- 2.5 符号率推定（占用带宽/(1+β)，sps 整数约束） ----------
+%% ---------- 2.5 符号率推定（谱宽粗估 → 包络谱线精测 → 最近偶数 sps） ----------
 if isempty(P.Rsym)
-    RsEst = R.spec.occBW / (1 + P.Beta);
-    sps   = round(Fs / RsEst);
+    RsEst = R.spec.occBW / (1 + P.Beta);              % 谱宽法粗估（实录偏宽 0~7%，sps 大时可能舍入到错档）
+    [RsLine, lineDb] = localSymRateLine(x, Fs, RsEst); % |x|² 谱线法精测（RRC 成形有谱线；RC 无 → 退回粗估）
+    sps   = 2*round(Fs / (2*RsLine));                 % 收端 RRC 解抽要求偶数 sps
     assert(sps >= 2 && sps <= 64, ...
         'qpsk_rx_process: 自动推定异常——占用 %.1f kHz @Fs=%.4g', R.spec.occBW/1e3, Fs);
     P.Rsym = Fs / sps;
+    R.RsEstBw = RsEst;  R.RsLine = RsLine;  R.RsLineDb = lineDb;
     if P.Verbose
-        fprintf('[process] 符号率推定：占用 %.0f kHz/(1+β) ≈ %.1f kBaud → 判定 %g kBaud（sps=%d）\n', ...
-            R.spec.occBW/1e3, RsEst/1e3, P.Rsym/1e3, sps);
+        if lineDb >= 6
+            fprintf('[process] 符号率推定：谱宽粗估 %.1f kBaud → 包络谱线 %.3f kHz（高出 %.0f dB）→ 判定 %g kBaud（sps=%d）\n', ...
+                RsEst/1e3, RsLine/1e3, lineDb, P.Rsym/1e3, sps);
+        else
+            fprintf('[process] 符号率推定：谱宽粗估 %.1f kBaud，无显著包络谱线（RC 成形）→ 判定 %g kBaud（sps=%d）\n', ...
+                RsEst/1e3, P.Rsym/1e3, sps);
+        end
     end
 end
 spIn = round(Fs / P.Rsym);
 assert(abs(Fs/P.Rsym - spIn) < 1e-9, 'Fs/Rsym 必须为整数');
+assert(mod(spIn, 2) == 0, 'Fs/Rsym 须为偶数（RRC 匹配滤波 sps→sps/2 解抽），当前 sps=%d', spIn);
 R.Rsym = P.Rsym;  R.sps = spIn;
+
+%% ---------- 2.7 频谱形状 → 带宽测量 + 发端成形判别 ----------
+% 发端 RC 成形：功率谱 ∝ RC²(f)，B3dB≈0.86·Rsym、B6dB≈1.0·Rsym、|f|=0.6·Rsym 处 ≈ −14 dB；
+% 发端 RRC 成形：功率谱 ∝ RC(f)， B3dB≈1.0·Rsym、 B6dB≈1.17·Rsym、|f|=0.6·Rsym 处 ≈ −7 dB（β=0.5）。
+% 带宽比对两种成形区分度小（实录信道展宽后 RC 的 B6dB 也会到 1.08），主判据用滚降沿电平rolloffDb。
+% 参考电平取平顶区（|f|<0.2·Rsym）的中位数；过零点从占用带边缘向内搜（避开去直流留下的中心凹陷）
+sp    = R.spec;
+flat  = abs(sp.f - sp.center) < 0.2*P.Rsym;
+refDb = median(sp.pdbS2(flat));
+[fL3, fR3] = localCrossWidth(sp.f, sp.pdbS2, sp.iL, sp.iR, refDb - 3);
+[fL6, fR6] = localCrossWidth(sp.f, sp.pdbS2, sp.iL, sp.iR, refDb - 6);
+R.bw3 = fR3 - fL3;   R.bw6 = fR6 - fL6;
+R.bw3Ratio = R.bw3 / P.Rsym;   R.bw6Ratio = R.bw6 / P.Rsym;
+R.bw3Ref = refDb - 3;   R.bw3Idx = [find(sp.f >= fL3, 1), find(sp.f >= fR3, 1) - 1];
+roll = abs(abs(sp.f - sp.center) - 0.6*P.Rsym) < 0.05*P.Rsym;
+R.rolloffDb = mean(sp.pdbS2(roll)) - refDb;
+if R.rolloffDb > -10
+    R.pulse = '根升余弦 RRC';  R.pulseTag = 'RRC';
+else
+    R.pulse = '升余弦 RC';     R.pulseTag = 'RC';
+end
+if P.Verbose
+    fprintf('[process] 3dB 带宽 %.1f kHz（÷符号率 %.2f），6dB 带宽 %.1f kHz（÷符号率 %.2f），滚降沿 0.6·Rsym 处 %.1f dB → 发端成形判为 %s（判据 RRC≈−7 dB，RC≈−14 dB，阈值 −10）\n', ...
+        R.bw3/1e3, R.bw3Ratio, R.bw6/1e3, R.bw6Ratio, R.rolloffDb, R.pulse);
+end
 
 %% ---------- 2.6 频率扰动检测（分段谱中心轨迹） ----------
 % 每段独立测谱中心得轨迹；极差超阈值 → 第 4 步改用分段补偿（对付频率扰动）。
@@ -129,7 +165,9 @@ rrcObj = comm.RaisedCosineReceiveFilter( ...
 yRrc = rrcObj(x);
 yRrc = yRrc / sqrt(mean(abs(yRrc).^2));
 
-%% ---------- 4. 粗频偏补偿（静态单值 / 频率扰动时分段相位连续补偿） ----------
+%% ---------- 4. 粗频偏补偿（x⁴ 谱线精化 → 静态单值 / 频率扰动时分段相位连续补偿） ----------
+% 谱中心法只准到几百 Hz，载波环（Bn=0.01）要花 1~2 s 才牵引住；QPSK 的 x⁴ 消去调制、剩 4·CFO
+% 单音，谱峰/4 即 CFO（精度 < 1 Hz），显著度不够（< 6 dB）时退回谱中心值。
 if useSegCfo
     % 分段补偿：每段按各自谱中心旋转，相位跨段连续（消频偏不重置相位），
     % 段边界无相位跳变，载波环平滑过渡。相位累加器保持不取模（double 精度足够）。
@@ -145,8 +183,15 @@ if useSegCfo
         phAcc = phAcc + 2*pi*cTrk(min(k,numel(cTrk)))*(numel(idx)/Fs2);
     end
 else
+    [cOff4, snr4] = localCfo4(x, Fs, cOffEst, 10e3);
+    R.cOff4 = cOff4;  R.cOff4Db = snr4;
+    if snr4 >= 6, cUse = cOff4; else, cUse = cOffEst; end
+    if P.Verbose
+        fprintf('[process] 粗频偏精化（x⁴ 谱线）：%.4g → %.2f Hz（谱线显著度 %.0f dB）%s\n', ...
+            cOffEst, cOff4, snr4, tern(snr4 >= 6, '', '，不可信，沿用谱中心值'));
+    end
     n1 = (0:numel(yRrc)-1).';
-    yRrc = yRrc .* exp(-1j*2*pi*cOffEst/(Fs/2)*n1);
+    yRrc = yRrc .* exp(-1j*2*pi*cUse/(Fs/2)*n1);
 end
 R.xRaw = x;  R.yRrc = yRrc;
 
@@ -180,16 +225,10 @@ for rc = 1:numel(rotCand)
     thr   = 0.45 * max(ca);
     locMax = ca > [0; ca(1:end-1)] & ca >= [ca(2:end); 0];
     cand = find(locMax & ca > thr);
-    pkPos = [];                                      % 去掉 200 符号内的重复杂峰（半径须小于帧长：帧组数可变小）
-    for ii = 1:numel(cand)
-        if isempty(pkPos) || cand(ii) - pkPos(end) >= 200
-            pkPos(end+1) = cand(ii); %#ok<AGROW>
-        end
-    end
-    % 对每个峰做头校验（旋转到对角线后 13 符号应解出 Barker 码）
-    passPk = [];  hdrErrAll = nan(numel(pkPos),1);
-    for ip = 1:numel(pkPos)
-        m0 = pkPos(ip) - Lb + 1;
+    % 对每个候选峰做头校验（旋转到对角线后 13 符号应解出 Barker 码）
+    passPk = [];  passCa = [];  hdrErrAll = nan(numel(cand),1);
+    for ip = 1:numel(cand)
+        m0 = cand(ip) - Lb + 1;
         if m0 < 1, hdrErrAll(ip) = inf; continue; end
         fr = yCarr(m0 : min(m0+Lb+6, end));
         if numel(fr) < Lb, hdrErrAll(ip) = inf; continue; end
@@ -197,12 +236,21 @@ for rc = 1:numel(rotCand)
         chipHat = sign(real( (fr(1:Lb).*exp(-1j*phiHat)) .* exp(-1j*theta) ));
         hdrErrAll(ip) = sum(chipHat ~= barker(:));
         if hdrErrAll(ip) == 0
-            passPk(end+1) = pkPos(ip); %#ok<AGROW>
+            passPk(end+1) = cand(ip);  passCa(end+1) = ca(cand(ip)); %#ok<AGROW>
         end
     end
+    % 200 符号半径内只留最强的峰（真帧峰 ≈ 13·|y|，假峰明显更低）。半径须小于帧长。
+    % 不能"先进先留"：载荷假峰若排在真峰前 200 符号内会把真峰挤掉（合成信号实测真帧只剩 8%）。
+    % 峰高过滤（去重前）：真帧峰同为 ≈13·|y|，载荷假峰明显更低；低于"强峰中位数"70% 的通过峰丢弃
+    if ~isempty(passCa)
+        hRef  = median(passCa(passCa >= median(passCa)));
+        keepA = passCa >= 0.7*hRef;
+        passPk = passPk(keepA);  passCa = passCa(keepA);
+    end
+    passPk = localNms(passPk, passCa, 200);
     if candR.nPass < numel(passPk)
         candR = struct('ok', true, 'nPass', numel(passPk), 'rot', rotCand(rc), ...
-            'ca', ca, 'pkPos', pkPos, 'passPk', passPk, 'hdrErrAll', hdrErrAll);
+            'ca', ca, 'pkPos', cand, 'passPk', passPk, 'hdrErrAll', hdrErrAll);
     end
 end
 if ~candR.ok || isempty(candR.passPk)
@@ -232,6 +280,7 @@ if isempty(P.NMsg)
     cands = uc(od(1:nC));                            % 前 6 常见间距（不依赖口令）
     candW = cnts(od(1:nC)).' / max(cnts);            % 频次权重：假间距（失锁段碎峰）自动被压
     bestScore = -inf;  bestQ = -inf;  bestL = NaN;
+    candInfo = nan(0, 3);                           % 诊断：候选 L / 频次权重 / 质量分
     for ii = 1:nC
         L = cands(ii);
         nPayL = 2*(L - Lb);
@@ -255,7 +304,13 @@ if isempty(P.NMsg)
         if isempty(sc), continue; end
         q = max(sc);                                % 存在性判据：候选在任一锁定段能解出规整文本即可
         w = q * candW(ii);                           % 总分 = 质量存在性 × 频次权重（真伪由直方图频次裁决）
+        candInfo(end+1, :) = [L, candW(ii), q]; %#ok<AGROW>
         if w > bestScore, bestScore = w; bestQ = q; bestL = L; end
+    end
+    if P.Verbose && ~isempty(candInfo)
+        fprintf('[process] 帧长候选（L / 频次权重 / 文本规整度）：');
+        fprintf('  %d(%.2f/%.2f)', candInfo.');
+        fprintf('\n');
     end
     if isnan(bestL) || bestQ < 0.5
         error('qpsk_rx_process: 帧长定标失败（最高质量分 %.2f）——同步未建立或协议不同', ...
@@ -294,10 +349,13 @@ if isempty(P.NMsg)
     cntM = accumarray(icM, 1);
     [~, imM] = max(cntM);
     detMsg = uqM{imM};                              % 口令 = 多帧多行投票众数
-    digitW = mode(dgV(okV(icM == imM)));            % 编号位数按获胜口令行的众数（%03d→3 / %04d→4）
-    % 行长取 \n 间隔众数（首行可能被帧界截短，众数更稳）
-    nlAll = find(tx == sprintf('\n'));
-    mL = mode(diff(nlAll));                        % 每条字符数（含换行）
+    % 行长/编号位数只从"获胜口令的行"取众数——假帧乱码行不会等于口令，天然被排除。
+    % （原来用最后一个采样帧的 \n 间距众数，采样到假帧就会把 21 推成 42 字符/条）
+    winL  = okV(icM == imM);
+    digitW = mode(dgV(winL));                        % 编号位数（%03d→3 / %04d→4）
+    mL     = 1 + mode(cellfun(@numel, lineC(winL))); % 每条字符数（含换行）
+    assert(mL == numel(detMsg) + digitW + 2, ...
+        'qpsk_rx_process: 行长推断异常（%d ≠ 口令 %d + 空格 + 编号 %d + 换行）', mL, numel(detMsg), digitW);
     bitsPerMsg = mL * 7;
     % 帧长细化：定标候选有间距量化偏差（±几符号），按"载荷整除条数"微扫锁定
     NMsg = round(nPay / bitsPerMsg);
@@ -370,7 +428,7 @@ R.frameSize = frameSize;
 R.NMsg = NMsg;
 nPay = NMsg * bitsPerMsg;                           % 载荷 bit 数
 if P.Verbose
-    fprintf('[process] 帧同步：%d 峰中 %d 个通过 Barker 头校验；帧长 %d 符号（每帧 %d 条报文），旋转 %.2f rad\n', ...
+    fprintf('[process] 帧同步：%d 个候选峰，%d 个通过 Barker 头校验并去重；帧长 %d 符号（每帧 %d 条报文），旋转 %.2f rad\n', ...
         numel(candR.pkPos), candR.nPass, frameSize, NMsg, candR.rot);
 end
 
@@ -432,6 +490,68 @@ if P.Verbose && ~isempty(frames)
     fprintf('[process] 解码 %d 帧，最佳 BER=%.4g（帧 %d，起始编号 %03d），最佳帧首行: %s\n', ...
         numel(frames), R.berBest, ib, frames(ib).cnt, strrep(t0, newline, '\n'));
 end
+end
+
+function [cfo, snrDb] = localCfo4(x, Fs, fGuess, span)
+% QPSK 四次方法精估载波频偏：x.^4 后调制相位消去（e^{j4θ}=−1），剩 4·CFO 单音。
+% 在 4·fGuess ± 4·span 内找谱峰（取前 4 s 数据，补到 2 的幂次 FFT，分辨率 < 0.3 Hz）；
+% 返回 CFO 估计与"峰高 / 窗内中位数"的 dB 显著度。去直流后仍可能残留窄的 0 Hz 尖峰，
+% 若 fGuess 本身接近 0 可能选中它——此时结果≈0，与真值相差不过几十 Hz，仍优于谱中心值。
+x = x(1:min(numel(x), round(4*Fs)));
+z = (x(:) - mean(x)).^4;
+nfft = 2^nextpow2(numel(z));
+Z  = fftshift(fft(z, nfft));
+fz = (-nfft/2 : nfft/2-1) * Fs / nfft;
+sel = abs(fz - 4*fGuess) <= 4*span;
+Zs = abs(Z(sel));  fs = fz(sel);
+[zm, im] = max(Zs);
+cfo   = fs(im) / 4;
+snrDb = 20*log10(zm / max(median(Zs), eps));
+end
+
+function s = tern(cond, a, b)
+if cond, s = a; else, s = b; end
+end
+
+function keep = localNms(pos, val, radius)
+% 半径 radius 内只保留最强的峰：按强度降序贪心保留，返回升序位置
+if isempty(pos), keep = []; return; end
+[val, od] = sort(val, 'descend');  pos = pos(od);
+keep = [];
+for ii = 1:numel(pos)
+    if isempty(keep) || all(abs(pos(ii) - keep) >= radius)
+        keep(end+1) = pos(ii); %#ok<AGROW>
+    end
+end
+keep = sort(keep);
+end
+
+function [fL, fR] = localCrossWidth(f, pdb, iL0, iR0, lvl)
+% 从占用带边缘（iL0 / iR0）向内找平滑谱 pdb 首次达到 lvl 的交点（线性插值），返回左右频率
+iL = iL0;  while iL < numel(pdb) && pdb(iL) < lvl, iL = iL + 1; end
+iR = iR0;  while iR > 1          && pdb(iR) < lvl, iR = iR - 1; end
+fL = f(iL);  fR = f(iR);
+if iL > 1 && pdb(iL) ~= pdb(iL-1)
+    fL = f(iL-1) + (lvl - pdb(iL-1)) * (f(iL) - f(iL-1)) / (pdb(iL) - pdb(iL-1));
+end
+if iR < numel(pdb) && pdb(iR) ~= pdb(iR+1)
+    fR = f(iR+1) + (lvl - pdb(iR+1)) * (f(iR) - f(iR+1)) / (pdb(iR) - pdb(iR+1));
+end
+end
+
+function [Rs, lineDb] = localSymRateLine(x, Fs, RsEst)
+% 符号率谱线法：|x|² 去均值后的功率谱在 f=Rsym 处有离散谱线——线性调制信号的包络平方
+% 按符号周期起伏（ excess bandwidth 越大谱线越强；实录 RC 信号高出 70 dB，合成 RRC 46 dB）。
+% 在粗估值 ±25% 内找最高谱线；返回谱线频率与"峰高出本段中位数"的 dB 数（< 6 dB 视为不可信 → 退回粗估）。
+p = abs(x).^2;  p = p - mean(p);
+nfft = 2^min(20, max(14, round(log2(numel(p)/8))));   % 段长 ≈ 总长/8，Welch 多段平均压连续谱
+[pxx, f] = pwelch(p, hann(nfft), nfft/2, nfft, Fs, 'onesided');
+sel = f > 0.75*RsEst & f < 1.25*RsEst;
+ps = pxx(sel);  fs = f(sel);
+[pm, im] = max(ps);
+lineDb = 10*log10(pm / median(ps));
+Rs = fs(im);
+if lineDb < 6, Rs = RsEst; end
 end
 
 function txt = localDecodeFrame(yCarr, m0, L, Lb, ref0, gBits, descramC, icBits)
