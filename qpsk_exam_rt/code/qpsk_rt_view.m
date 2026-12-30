@@ -6,9 +6,9 @@ function V = qpsk_rt_view(V, rx, fr, xRaw, opt)
 % 首次调用传 V = [] 创建窗口；之后每块调用一次增量刷新。fr 为本块新解出的帧（可为空），
 % xRaw 为本块原始样本（画频谱用，可空）。窗口内全部 ASCII 英文（部分系统的 MATLAB
 % 图形窗口显示不了中文）。
-% 布局：左 = 解码文本列表（最新在底部）；右上三个星座图（After timing = 定时恢复后
-% 1 样本/符号、After carrier = 载波相位轨迹校正后、Latest frame = 最新一帧经前导相位
-% 校正）+ 帧质量条；右下 = 接收功率谱。
+% 布局：左 = 解码文本列表（最新在底部）；右上两个星座图（After timing = 定时恢复后
+% 1 样本/符号、After carrier = 载波相位轨迹校正后）+ 帧质量条；右下 = 接收功率谱。
+% （Latest frame 与 After carrier 视觉重复且数据更少，2026-12-31 按用户意见删除）
 % opt 字段：.lines 保留行数（缺省 600）| .specEvery 频谱隔几块刷一次（缺省 3）
 % | .visible（缺省 true；批处理模式自动关闭）。
 % V.stop 由 Stop 按钮或关窗置真，主循环据此退出。
@@ -33,10 +33,9 @@ if isempty(V)
         'FontSize', 9, 'FontName', 'Consolas', 'HorizontalAlignment', 'left', ...
         'BackgroundColor', [0.95 0.97 1.0]);
 
-    % ---- 右上：三个星座图（定时后 / 载波后 / 最新帧）----
-    [V.axT, V.lT] = mkConstAx(V.fig, [0.435 0.60 0.175 0.33], 'After timing (1 sps)');
-    [V.axC, V.lC] = mkConstAx(V.fig, [0.635 0.60 0.175 0.33], 'After carrier');
-    [V.axF0, V.lF0] = mkConstAx(V.fig, [0.835 0.60 0.145 0.33], 'Latest frame');
+    % ---- 右上：两个星座图（定时后 / 载波后）----
+    [V.axT, V.lT] = mkConstAx(V.fig, [0.435 0.60 0.26 0.33], 'After timing (1 sps)');
+    [V.axC, V.lC] = mkConstAx(V.fig, [0.73 0.60 0.26 0.33], 'After carrier');
     % ---- 右中：帧质量条 ----
     V.axF = axes('Parent', V.fig, 'Position', [0.435 0.355 0.545 0.19]); hold(V.axF, 'on');
     V.lF = plot(V.axF, NaN, NaN, 'g.', 'MarkerSize', 7);
@@ -62,11 +61,6 @@ if ~isempty(fr)
     V.lines = [V.lines, qpsk_rt_lines(fr)];
     if numel(V.lines) > opt.lines, V.lines = V.lines(end-opt.lines+1:end); end
     set(V.hList, 'String', V.lines, 'Value', numel(V.lines));
-    if any([fr.valid])
-        F = fr(find([fr.valid], 1, 'last'));
-        sy = F.syms(1:min(end, 4000));
-        set(V.lF0, 'XData', real(sy), 'YData', imag(sy));
-    end
     q = zeros(1, numel(fr));
     q([fr.valid] & [fr.nErr] > 0) = 1;  q(~[fr.valid]) = 2;
     V.qHist = [V.qHist, q];
