@@ -50,11 +50,14 @@ rx.sym = complex(zeros(0,1));  rx.symBase = 1;
 rx.mDone = 0;                           % 相关峰已搜索到的绝对符号位置
 rx.pend = zeros(0, 3);                  % 等待载荷到齐的帧（绝对起点, 旋转索引）
 rx.pred = 0;  rx.locked = false;  rx.miss = 0;  rx.lastCnt = NaN;  rx.hRef = [];
+rx.perEst = NaN;  rx.lastM0 = NaN;  rx.perList = [];   % 帧周期估计 / 上一帧起点 / 起点差缓冲（周期学习用）
+rx.vote = zeros(0,1);  rx.nVote = 0;  rx.voteNErr = inf;  rx.voteBuilt = 0;  % 多帧明文投票（抗同频干扰）
+rx.validSeen = false;                       % 当前协议下见过结构完好帧（之后不再因连续无效帧重捕）
 rx.prm = [];                            % 协议参数（定标结果）
 rx.calNext = 0;  rx.calTries = 0;
 rx.nFr = 0;  rx.streak = 0;  rx.maxStreak = 0;  rx.invalRun = 0;
 rx.stat = struct('nBlk', 0, 'nFr', 0, 'nClean', 0, 'nErr', 0, 'nInvalid', 0, 'nMiss', 0, ...
-    'nResync', 0, 'nGap', 0, 'procT', []);
+    'nResync', 0, 'nGap', 0, 'nVoted', 0, 'procT', []);
 rx.spec = [];  rx.acqInfo = [];
 rx.frNew = [];
                          % 诊断计数：窄窗命中/宽窗命中/开环命中/窄窗未到齐/宽窗未到齐

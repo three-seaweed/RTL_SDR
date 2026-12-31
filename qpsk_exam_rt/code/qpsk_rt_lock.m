@@ -11,6 +11,9 @@ if C.ok
         'digitW', C.digitW, 'icBest', C.icBest, 'Lb', rx.Lb, 'barker', rx.barker, 'gBits', rx.gBits);
     rx.hRef = C.hMed;
     rx.locked = false;  rx.miss = 0;               % 开环起步：定标期间攒下的帧从缓冲起点按序解出
+    rx.perEst = C.period;  rx.lastM0 = NaN;  rx.perList = [];   % 帧周期（定标峰间距众数，可远大于帧长——483 MHz 实收 489/2988）
+    rx.vote = zeros(C.nMsg*C.mL*7, 1);  rx.nVote = 0;  rx.voteNErr = inf;  rx.voteBuilt = 0;
+    rx.validSeen = false;
     rx.mDone = rx.symBase + C.frameSize - 1;      % 最初一帧长内含滤波器起始暂态，跳过
     rx.state = 'RUN';
     rx.msg = sprintf('locked: frame %d sym, %d msg/fr, pwd %s', C.frameSize, C.nMsg, C.msg);
@@ -27,7 +30,7 @@ if numel(rx.sym) >= round(rx.P.TacqMax * rx.P.Rsym)
     for p = 1:numel(rx.zp), rx.zp{p}(:) = 0;  rx.yTail{p} = zeros(0,1); end
     rx.firstBlk = true;  rx.nFull = 0;
     rx.car.carry = complex(zeros(0,1));  rx.car.ok = false;
-    rx.calTries = 0;
+    rx.calTries = 0;  rx.lastM0 = NaN;
     return
 end
 rx.calNext = 2*numel(rx.sym);

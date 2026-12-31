@@ -24,19 +24,24 @@ for k = 1:numel(fr)
         idTxt = sprintf('cnt %0*d-%0*d', dW, F.cnt, dW, mod(F.cnt + F.nMsg - 1, 10^dW));
     end
     if F.nErr == 0, errTxt = 'BER=0'; else, errTxt = sprintf('%d bit errs', F.nErr); end
-    switch F.gap
-        case 0
-            if isfield(F, 'cntMode') && strcmp(F.cntMode, 'reset')
-                gapTxt = 'counter: reset';
-            else
-                gapTxt = 'counter: continuous';
-            end
-        case -1, gapTxt = 'counter: unknown';
-        otherwise, gapTxt = sprintf('SKIP %d frames', F.gap);
+    if isfield(F, 'voted') && F.voted                      % 多帧投票合成帧（无帧号/无计数器连续性）
+        lines{end+1} = sprintf('---- Voted frame (x%d)  t=%.3fs  %s  %s ----', ...
+            F.nVote, F.t, idTxt, errTxt); %#ok<AGROW>
+    else
+        switch F.gap
+            case 0
+                if isfield(F, 'cntMode') && strcmp(F.cntMode, 'reset')
+                    gapTxt = 'counter: reset';
+                else
+                    gapTxt = 'counter: continuous';
+                end
+            case -1, gapTxt = 'counter: unknown';
+            otherwise, gapTxt = sprintf('SKIP %d frames', F.gap);
+        end
+        if F.resync, rsTxt = '  [resync]'; else, rsTxt = ''; end
+        lines{end+1} = sprintf('---- Frame #%d  t=%.3fs  %s  %s  %s%s ----', ...
+            F.idx, F.t, idTxt, errTxt, gapTxt, rsTxt); %#ok<AGROW>
     end
-    if F.resync, rsTxt = '  [resync]'; else, rsTxt = ''; end
-    lines{end+1} = sprintf('---- Frame #%d  t=%.3fs  %s  %s  %s%s ----', ...
-        F.idx, F.t, idTxt, errTxt, gapTxt, rsTxt); %#ok<AGROW>
     if isfield(opt, 'showText') && ~opt.showText, continue; end
     tl = regexp(F.text, '\n', 'split');
     lines = [lines, tl(1:end-1)]; %#ok<AGROW>

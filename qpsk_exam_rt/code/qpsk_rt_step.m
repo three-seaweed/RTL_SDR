@@ -31,7 +31,7 @@ switch rx.state
     case 'RUN'                                    % 逐块过链 + 逐帧解码
         [rx, frNew] = qpsk_rt_runblk(rx, x, true);
         rx.frNew = [rx.frNew, frNew];
-        if rx.invalRun >= 20                       % 连续无效帧：定标锁到垃圾结构（错频点/协议不符）
+        if rx.invalRun >= 20 && ~rx.validSeen      % 连续无效帧且从未见过结构完好帧：定标锁到垃圾结构（错频点/协议不符）
             rx = qpsk_rt_reset(rx, 'decode garbage 20+ frames: re-acquiring (check fc!)');
         end
 end

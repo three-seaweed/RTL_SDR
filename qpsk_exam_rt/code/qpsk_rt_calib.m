@@ -10,11 +10,15 @@ function C = qpsk_rt_calib(v, rx)
 %   ③ 选定帧长后多帧多行投票出口令（首行受解扰初相影响，取第 2..N−1 行）、行长、编号位数
 %   ④ 按"载荷 bit 被每条 bit 精确整除"在 ±10 符号内细化帧长
 %   ⑤ 16 种解扰初相中选"首行首字符 == 口令首字符"票数最高者
-% 输出 C：.ok | .frameSize .nMsg .msg .mL .digitW .icBest | .hMed（真峰高中位数，门限基准）
+%   ⑥ 用真解码器 qpsk_rt_frame 回放若干帧，至少 1 帧结构完好才采信（干扰打丢换行时
+%      行长众数会被粘连线带偏 → 假协议，验证挡住它）
+%   ⑦ 帧周期 = 通过峰间距众数（帧间可有大段空闲，周期远大于帧长：483 MHz 实收
+%      帧长 489、周期 2988 符号）
+% 输出 C：.ok | .frameSize .nMsg .msg .mL .digitW .icBest | .period | .hMed（真峰高中位数，门限基准）
 %         .lastPk（最后一个通过峰位置）| .info（诊断字串）
 barker = rx.barker;  Lb = rx.Lb;  gBits = rx.gBits;  P = rx.P;
 C = struct('ok', false, 'frameSize', NaN, 'nMsg', NaN, 'msg', '', 'mL', NaN, 'digitW', NaN, ...
-    'icBest', [0 0 0 0], 'hMed', NaN, 'lastPk', NaN, 'info', '');
+    'icBest', [0 0 0 0], 'hMed', NaN, 'lastPk', NaN, 'period', NaN, 'info', '');
 v = v(:);
 
 % ---- ① 相关峰 + 头校验 ----
@@ -99,83 +103,130 @@ if isnan(bestL) || bestQ < 0.5
     C.info = sprintf('帧长定标失败（最高质量分 %.2f）', bestQ);
     return
 end
-frameSize = bestL;
-nPay = 2*(frameSize - Lb);
-
-% ---- ③ 口令 / 行长 / 编号位数：多帧多行投票 ----
-lineC = {};
-for ip = idxS(1:min(8, numel(idxS)))
-    m0 = passPk(ip) - Lb + 1;
-    if m0 < 1 || m0 + frameSize - 1 > numel(v), continue; end
-    tx = localDecodeFrame(v, m0, frameSize, Lb, ref0, gBits, [0 0 0 0]);
-    nlP = find(tx == 10);
-    if numel(nlP) < 3, continue; end
-    for ll = 2:numel(nlP)-1                      % 首行受解扰初相影响，末行可能截断：跳过
-        lineC{end+1} = tx(nlP(ll-1)+1 : nlP(ll)-1); %#ok<AGROW> %#ok<SAGROW>
-    end
-end
-if isempty(lineC), C.info = '解码文本无换行，行结构推断失败';  return; end
-msgV = cell(size(lineC));  dgV = zeros(size(lineC));
-for ii = 1:numel(lineC)
-    lx = lineC{ii};
-    se = find(lx == ' ', 1, 'last');              % 口令可含空格：按最后一个空格分离
-    if isempty(se) || se >= numel(lx), msgV{ii} = ''; continue; end
-    msgV{ii} = lx(1:se-1);
-    dgV(ii) = numel(lx) - se;
-end
-okV = find(~cellfun(@isempty, msgV) & cellfun(@numel, msgV) >= 3);
-if isempty(okV), C.info = '解码行无空格分隔，行结构推断失败';  return; end
-[uqM, ~, icM] = unique(msgV(okV));
-cntM = accumarray(icM, 1);
-[~, imM] = max(cntM);
-detMsg = uqM{imM};
-winL = okV(icM == imM);                           % 只从获胜口令的行取行长/位数众数
-digitW = mode(dgV(winL));
-mL = 1 + mode(cellfun(@numel, lineC(winL)));
-if mL ~= numel(detMsg) + digitW + 2
-    C.info = sprintf('行长推断异常（%d ≠ 口令 %d + 空格 + 编号 %d + 换行）', mL, numel(detMsg), digitW);
-    return
-end
-bitsPerMsg = mL * 7;
-
-% ---- ④ 帧长细化：候选有 ±几符号量化偏差，按"载荷 bit 精确整除每条 bit"锁定 ----
-NMsg = round(nPay / bitsPerMsg);
-if abs(NMsg - nPay/bitsPerMsg) > 1e-9
-    fixed = false;
-    for dL = -10:10
-        L2 = bestL + dL;
-        if L2 <= Lb, continue; end
-        nPay2 = 2*(L2 - Lb);
-        NMsg2 = nPay2 / bitsPerMsg;
-        if NMsg2 >= 1 && abs(NMsg2 - round(NMsg2)) < 1e-9
-            bestL = L2;  frameSize = L2;  nPay = nPay2;  NMsg = round(NMsg2);
-            fixed = true;  break
+% ---- ③～⑥ 候选帧长 × 行长逐个尝试：口令投票 → 帧长细化 → 初相搜索 → 整帧验证 ----
+% 整帧验证（⑥）必不可少：干扰/误码会把换行打丢，相邻两行粘连成 2 倍长的"假行"，
+% 行长众数被投成 2×mL → 锁出 4 条/帧的假协议（483 MHz 实收实测），此后帧帧结构
+% 校验失败。所以每个候选协议都要用真解码器 qpsk_rt_frame（含逐帧自适应初相 +
+% 结构校验）回放若干帧，至少 1 帧结构完好才采信；首个通过的候选即为定标结果。
+C.ok = false;
+[~, ordC] = sort(candInfo(:, 2) .* candInfo(:, 3), 'descend');
+idxV = unique(round(linspace(1, numel(passPk), min(40, numel(passPk)))));  % 验证采样
+for ci = ordC(:).'
+    L0 = candInfo(ci, 1);
+    nPay0 = 2*(L0 - Lb);
+    % ---- ③ 解码样本帧 → 按换行切行 → 行长候选（众数前 3）----
+    lineC = {};
+    for ip = idxS(1:min(8, numel(idxS)))
+        m0 = passPk(ip) - Lb + 1;
+        if m0 < 1 || m0 + L0 - 1 > numel(v), continue; end
+        tx = localDecodeFrame(v, m0, L0, Lb, ref0, gBits, [0 0 0 0]);
+        nlP = find(tx == 10);
+        if numel(nlP) < 3, continue; end
+        for ll = 2:numel(nlP)-1                       % 首行受解扰初相影响，末行可能截断：跳过
+            lineC{end+1} = tx(nlP(ll-1)+1 : nlP(ll)-1); %#ok<AGROW>
         end
     end
-    if ~fixed
-        C.info = sprintf('帧长细化失败（%d±10 内无整除解）', bestL);
-        return
+    if isempty(lineC), continue; end
+    % 只保留"最后空格后全为数字"的行（口令可含空格，按最后一个空格分离）
+    nLn = numel(lineC);  msk = false(nLn, 1);  lens = zeros(nLn, 1);
+    for ii = 1:nLn
+        lx = lineC{ii};
+        lens(ii) = numel(lx);
+        se = find(lx == ' ', 1, 'last');
+        msk(ii) = ~isempty(se) && se < numel(lx) && all(lx(se+1:end) >= '0' & lx(se+1:end) <= '9');
+    end
+    if ~any(msk), continue; end
+    [ul, ~, il] = unique(lens(msk));
+    cntl = accumarray(il, 1);
+    [~, ol] = sort(cntl, 'descend');
+    mLc = 1 + ul(ol(1:min(3, numel(ol))));
+    for mL = mLc(:).'
+        % ---- ③ 该行长下的口令 / 编号位数投票（不同行长分开投，互不污染）----
+        sel = find(msk & lens == mL - 1);
+        if isempty(sel), continue; end
+        msgV = cell(numel(sel), 1);  dgV = zeros(numel(sel), 1);
+        for jj = 1:numel(sel)
+            lx = lineC{sel(jj)};
+            se = find(lx == ' ', 1, 'last');
+            msgV{jj} = lx(1:se-1);
+            dgV(jj) = numel(lx) - se;
+        end
+        okV = find(cellfun(@numel, msgV) >= 3);
+        if isempty(okV), continue; end
+        [uqM, ~, icM] = unique(msgV(okV));
+        cntM = accumarray(icM, 1);
+        [~, imM] = max(cntM);
+        detMsg = uqM{imM};
+        winL = okV(icM == imM);                       % 只从获胜口令的行取位数众数
+        digitW = mode(dgV(winL));
+        if mL ~= numel(detMsg) + digitW + 2, continue; end
+        bitsPerMsg = mL * 7;
+        % ---- ④ 帧长细化：候选有 ±几符号量化偏差，按"载荷 bit 精确整除每条 bit"锁定 ----
+        NMsg = round(nPay0 / bitsPerMsg);
+        Lf = L0;  nPay = nPay0;
+        if abs(NMsg - nPay0/bitsPerMsg) > 1e-9
+            fixed = false;
+            for dL = -10:10
+                L2 = L0 + dL;
+                if L2 <= Lb, continue; end
+                nPay2 = 2*(L2 - Lb);
+                NMsg2 = nPay2 / bitsPerMsg;
+                if NMsg2 >= 1 && abs(NMsg2 - round(NMsg2)) < 1e-9
+                    Lf = L2;  nPay = nPay2;  NMsg = round(NMsg2);
+                    fixed = true;  break
+                end
+            end
+            if ~fixed, continue; end
+        end
+        % ---- ⑤ 解扰初相搜索：首行首字符 == 口令首字符 票数最高者 ----
+        icBest = [0 0 0 0];  bestAgree = -1;
+        for icTry = 0:15
+            icB = double(de2bi(icTry, 4, 'left-msb'));
+            agree = 0;
+            for ip = idxS(1:min(3, numel(idxS)))
+                m0 = passPk(ip) - Lb + 1;
+                if m0 < 1 || m0 + Lf - 1 > numel(v), continue; end
+                tx = localDecodeFrame(v, m0, Lf, Lb, ref0, gBits, icB);
+                if ~isempty(tx) && tx(1) == detMsg(1), agree = agree + 1; end
+            end
+            if agree > bestAgree, bestAgree = agree;  icBest = icB; end
+        end
+        % ---- ⑥ 整帧验证：真解码器回放验证采样，至少 1 帧结构完好才采信 ----
+        prmT = struct('frameSize', Lf, 'nMsg', NMsg, 'msg', detMsg, 'mL', mL, ...
+            'digitW', digitW, 'icBest', icBest, 'Lb', Lb, 'barker', barker, 'gBits', gBits);
+        nValid = 0;  nTryV = 0;
+        for ip = idxV(:).'
+            m0 = passPk(ip) - Lb + 1;
+            if m0 < 1 || m0 + Lf - 1 > numel(v), continue; end
+            nTryV = nTryV + 1;
+            F = qpsk_rt_frame(v(m0 : m0+Lf-1), prmT, NaN);
+            if F.ok && F.valid, nValid = nValid + 1; end
+        end
+        if nValid >= 1
+            C.ok = true;  C.frameSize = Lf;  C.nMsg = NMsg;  C.msg = detMsg;
+            C.mL = mL;  C.digitW = digitW;  C.icBest = icBest;
+            % ---- ⑦ 帧周期：通过峰间距众数（帧间可有大段空闲，周期远大于帧长：
+            %       483 MHz 实收帧长 489、周期 2988 符号 = 6 ms 一帧）----
+            dPp = diff(passPk);  dPp = dPp(dPp >= Lf);
+            perEst = Lf;
+            if ~isempty(dPp)
+                dQ = round(dPp/10)*10;
+                [uqP, ~, iqP] = unique(dQ);
+                cqP = accumarray(iqP, 1);
+                [cmP, imP] = max(cqP);
+                if cmP >= 2
+                    selP = dPp(abs(dPp - uqP(imP)) <= 10);
+                    perEst = round(median(selP));
+                end
+            end
+            C.period = perEst;
+            C.info = sprintf('帧长 %d（得分 %.2f）；口令 ''%s''，%d 字符/条，%d 条/帧；初相 [%s]（%d/3）；验证 %d/%d 帧完好；周期 %d', ...
+                Lf, candInfo(ci, 3), detMsg, mL, NMsg, num2str(icBest), bestAgree, nValid, nTryV, perEst);
+            return
+        end
     end
 end
-
-% ---- ⑤ 解扰初相搜索：首行首字符 == 口令首字符 票数最高者 ----
-icBest = [0 0 0 0];  bestAgree = -1;
-for icTry = 0:15
-    icB = double(de2bi(icTry, 4, 'left-msb'));
-    agree = 0;
-    for ip = idxS(1:min(3, numel(idxS)))
-        m0 = passPk(ip) - Lb + 1;
-        if m0 < 1 || m0 + frameSize - 1 > numel(v), continue; end
-        tx = localDecodeFrame(v, m0, frameSize, Lb, ref0, gBits, icB);
-        if ~isempty(tx) && tx(1) == detMsg(1), agree = agree + 1; end
-    end
-    if agree > bestAgree, bestAgree = agree;  icBest = icB; end
-end
-
-C.ok = true;  C.frameSize = frameSize;  C.nMsg = NMsg;  C.msg = detMsg;
-C.mL = mL;  C.digitW = digitW;  C.icBest = icBest;
-C.info = sprintf('帧长 %d（得分 %.2f）；口令 ''%s''，%d 字符/条，%d 条/帧；初相 [%s]（%d/3）', ...
-    frameSize, bestScore, detMsg, mL, NMsg, num2str(icBest), bestAgree);
+C.info = sprintf('候选协议均未通过整帧验证（%d 个帧长候选）', numel(ordC));
 end
 
 %% ---------- 工具 ----------

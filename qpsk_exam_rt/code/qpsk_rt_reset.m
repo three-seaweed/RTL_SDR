@@ -10,5 +10,7 @@ rx.firstBlk = true;
 rx.car.carry = complex(zeros(0,1));  rx.car.ok = false;
 rx.car.thTail = zeros(0, 1);  rx.car.kTail = zeros(0, 1);
 rx.locked = false;  rx.pend = zeros(0, 3);  rx.miss = 0;  rx.invalRun = 0;
+rx.lastM0 = NaN;  rx.perList = [];   % 符号流已断：帧周期学习的上一起点/缓冲作废
+rx.validSeen = false;
 rx.calTries = 0;  rx.calNext = 0;
 end

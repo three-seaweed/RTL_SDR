@@ -7,8 +7,11 @@ function [rx, fr] = qpsk_rt_sync(rx)
 %   锁定时先在预测位置 ±4 符号的窄窗找 Barker 峰（载荷里的假头几乎不可能落进窄窗）；
 %   窄窗落空再在"预测位置之后到下一帧周期末"宽窗找（允许帧长变化 / 跳帧），仍过双重门限；
 %   连续 3 帧落空才退回开环全搜索（新区域内所有强峰按位置逐个试）。
+% 帧周期 perEst：定标给峰间距众数（帧间可有大段空闲，483 MHz 实收帧长 489、周期
+% 2988 符号），运行中再用接受帧起点差的众数稳健更新；未拿到时退回帧长。
 % 每帧独立用前导相位校正，帧间不累积漂移；只有头校验通过且报文结构完好的帧才作为文本输出。
 prm = rx.prm;  Lb = rx.Lb;  L = prm.frameSize;  w = 4;
+per = rx.perEst;  if isnan(per), per = L; end         % 帧周期（含帧间空闲符号）
 sym = rx.sym;  base = rx.symBase;  kLast = base + numel(sym) - 1;
 fr = [];
 
@@ -73,7 +76,7 @@ while true
             end
         end
         % 窄窗落空 → 宽窗：预测峰之后到下一帧周期末（允许帧长变化 / 跳帧）
-        lo2 = hi + 1;  hi2 = rx.pred + L + Lb - 2;
+        lo2 = hi + 1;  hi2 = rx.pred + per + Lb - 2;
         if hi2 > kLast, break; end              % 宽窗未到齐
         q = qi(max(lo2, mStart)) : qi(hi2);
         q = q(candStrong(q));
@@ -91,7 +94,7 @@ while true
         end
         % 两级都没找到：记一次漏帧，预测位置前推一个帧周期
         rx.miss = rx.miss + 1;  rx.stat.nMiss = rx.stat.nMiss + 1;
-        rx.pred = rx.pred + L;  rx.streak = 0;
+        rx.pred = rx.pred + per;  rx.streak = 0;
         rx.msg = sprintf('no frame at predicted pos (miss #%d)...', rx.miss);
         if rx.miss >= 3
             rx.locked = false;  rx.miss = 0;  rx.msg = 'lost lock: full search...';
@@ -130,6 +133,18 @@ if keepFrom > base
     rx.sym = rx.sym(keepFrom - base + 1 : end);
     rx.symBase = keepFrom;
 end
+
+% ---- 投票合成帧输出：有新投票且结构完好、误码比上次输出更少才输出（避免刷屏）----
+if rx.nVote >= 2 && rx.nVote > rx.voteBuilt
+    rx.voteBuilt = rx.nVote;
+    Fv = localVoteBuild(rx);
+    if Fv.valid && Fv.nErr < rx.voteNErr
+        rx.voteNErr = Fv.nErr;
+        rx.stat.nVoted = rx.stat.nVoted + 1;
+        rx.validSeen = true;
+        fr = [fr, Fv]; %#ok<AGROW>
+    end
+end
 end
 
 %% ---------- 建立锁定（只在结构完好的帧上） ----------
@@ -147,11 +162,12 @@ function [rx, F, hit] = localTry(rx, m, h, resync)
 % m 为相关峰位置（绝对，= 帧首 + Lb − 1）；hit = 该峰通过头校验
 % 通过头校验的帧立即解码并计入统计；载荷未到齐的挂起（并临时锁定到它之后的位置）。
 Lb = rx.Lb;  L = rx.prm.frameSize;  m0 = m - Lb + 1;
+per = rx.perEst;  if isnan(per), per = L; end         % 帧周期（含帧间空闲符号）
 sym = rx.sym;  base = rx.symBase;
 F = qpsk_rt_frame(sym(m0-base+1 : min(m0-base+L, end)), rx.prm, rx.lastCnt);
 hit = F.ok;
 if ~hit, return; end
-rx.pred = m0 + L;  rx.miss = 0;
+rx.pred = m0 + per;  rx.miss = 0;
 if F.pending
     rx.pend(end+1, :) = [m0, F.rot, h]; %#ok<AGROW>   % 起点 / 旋转 / 峰高
     rx.locked = true;                           % 临时锁定：载荷到齐后若结构损坏则解锁
@@ -166,6 +182,39 @@ function [rx, F] = localAccept(rx, F, m0, h, resync)
 prm = rx.prm;  st = rx.stat;
 F.start = m0;  F.t = m0 / rx.P.Rsym;  F.h = h;  F.resync = resync;  F.idx = rx.nFr + 1;
 F.nMsg = prm.nMsg;  F.dW = prm.digitW;
+% 帧周期学习：帧间可有大段空闲，周期可远大于帧长（483 MHz 实收帧长 489、周期
+% 2988 符号）。相邻接受帧的起点差不可直接采信（漏帧→周期倍数、假帧→噪声值），
+% 取最近 100 个差值的众数（容差 ±2 覆盖定时估计的 ±1 抖动），计数 ≥3 才更新。
+if ~isnan(rx.lastM0)
+    dP = m0 - rx.lastM0;
+    if dP >= prm.frameSize
+        rx.perList(end+1) = dP;
+        if numel(rx.perList) > 100, rx.perList(1) = []; end
+        if numel(rx.perList) >= 3
+            dL = rx.perList;
+            bestCnt = 0;  bestV = rx.perEst;
+            for v = dL(:).'
+                cnt = sum(abs(dL - v) <= 2);
+                if cnt > bestCnt, bestCnt = cnt;  bestV = v; end
+            end
+            if bestCnt >= 3
+                rx.perEst = round(median(dL(abs(dL - bestV) <= 2)));
+            end
+        end
+    end
+end
+rx.lastM0 = m0;
+% 多帧明文投票（同频干扰对策）：编号逐帧复位 ⇒ 各帧明文相同。开头两字符匹配口令的
+% 帧按质量 (1−2·BER)⁴ 加权投票累加——干净帧权重大，被干扰打坏的帧权重大幅衰减，
+% 干扰在多帧间相关（打坏相同位置）也被权重压制，合成后误码远低于任何单帧。
+if F.icHit && ~isempty(F.pb) && numel(F.pb) == numel(rx.vote) && ...
+        numel(prm.msg) >= 2 && strncmp(F.text, prm.msg, 2) && isfinite(F.ber)
+    wV = max(0, 1 - 2*F.ber)^4;
+    if wV > 0
+        rx.vote = rx.vote + wV * (2*F.pb(:) - 1);
+        rx.nVote = rx.nVote + 1;
+    end
+end
 % 编号连续性：发端计数器有两种形态——跨帧连续（每帧 +NMsg）或逐帧复位（每帧回到 0）。
 % 取模环上的实际前进量 adv（折到 ±500 内）：adv==NMsg 或 adv==0 都视为"没漏帧"（gap=0）；
 % adv 是 NMsg 整数倍且更大 → 中间漏了 adv/NMsg−1 帧；其余（负跳变/非整除）= 未知。
@@ -195,6 +244,41 @@ end
 if gap > 0, st.nGap = st.nGap + 1; end
 if resync, st.nResync = st.nResync + 1; end
 rx.maxStreak = max(rx.maxStreak, rx.streak);
+if F.valid, rx.validSeen = true;  end   % 该协议下见过结构完好帧：不再因连续无效帧重捕
 if F.valid, rx.lastCnt = F.cnt;  end   % 峰高基准用定标值固定不变：EMA 跟随会被低峰污染
 rx.stat = st;
+end
+
+%% ---------- 投票合成：把多帧明文 bit 的加权多数票合成一个"虚拟帧" ----------
+function Fv = localVoteBuild(rx)
+% 多数票 → 文本 → 结构校验 → 编号候选 BER（与 qpsk_rt_frame 同法；每块至多一次，
+% str2double 即可）。借空输入调用 qpsk_rt_frame 拿到字段齐全的缺省模板。
+prm = rx.prm;  mL = prm.mL;  nMsg = prm.nMsg;  dW = prm.digitW;  nPay = numel(rx.vote);
+Fv = qpsk_rt_frame(complex(zeros(0,1)), prm, rx.lastCnt);
+pb = double(rx.vote > 0);  w7 = (2.^(6:-1:0)).';
+Fv.ok = true;  Fv.nBit = nPay;  Fv.pb = pb;  Fv.icHit = true;
+Fv.text = reshape(char(reshape(pb, 7, []).' * w7), 1, []);
+nl = find(Fv.text == 10);
+Fv.valid = numel(nl) == nMsg && isequal(nl(:), (mL*(1:nMsg)).');
+if Fv.valid
+    lines = reshape(Fv.text, mL, nMsg).';
+    dig = lines(:, mL-dW : mL-1);  body = lines(:, 1:mL-dW-2);
+    Fv.valid = all(dig(:) >= '0' & dig(:) <= '9') && all(lines(:, mL-dW-1) == ' ') ...
+        && all(body(:) >= 32 & body(:) <= 126);
+end
+pred = mod(rx.lastCnt + nMsg, 10^dW);
+c1 = str2double(Fv.text(mL-dW : mL-1));  c2 = str2double(Fv.text(2*mL-dW : 2*mL-1)) - 1;
+cand = [c1, pred, c2, pred + nMsg, pred - nMsg, pred + 2*nMsg, 0];
+cand = mod(cand(isfinite(cand)), 10^dW);  cand = cand([true, diff(cand) ~= 0]);
+bestN = inf;  bestC = NaN;
+for q = 1:numel(cand)
+    nE = sum(pb ~= qpsk_rt_refbits(cand(q), prm));
+    if nE < bestN, bestN = nE;  bestC = cand(q); end
+    if bestN == 0, break; end
+end
+Fv.nErr = bestN;  Fv.ber = bestN / nPay;
+if bestN / nPay <= 0.3, Fv.cnt = bestC; end
+Fv.idx = rx.nFr + 1;  Fv.t = rx.lastM0 / rx.P.Rsym;  Fv.h = NaN;  Fv.resync = false;
+Fv.start = NaN;  Fv.gap = 0;  Fv.cntMode = 'reset';  Fv.nMsg = nMsg;  Fv.dW = dW;
+Fv.voted = true;  Fv.nVote = rx.nVote;
 end
