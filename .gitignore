@@ -41,3 +41,10 @@ qpsk_exam/report/
 qpsk_exam_rt/data/
 qpsk_exam_rt/results/
 qpsk_exam_rt/logs/
+
+# ---- 本机草稿与旧学习笔记（本地留存，不入库）----
+/AI协同反思.docx
+/PySDR_learn/
+
+# ---- qpsk_exam_rt 离线诊断临时脚本（硬编码本机路径，不入库）----
+qpsk_exam_rt/offline483/
