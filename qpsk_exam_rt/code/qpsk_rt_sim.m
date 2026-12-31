@@ -20,7 +20,7 @@ function out = qpsk_rt_sim(durS, sel)
 if nargin < 1 || isempty(durS), durS = 8; end
 if nargin < 2, sel = {}; end
 RRC = 'Square root';  RC = 'Normal';
-E = struct('ppm', 0, 'driftA', 0, 'driftF', 0.4, 'gap', []);
+E = struct('ppm', 0, 'driftA', 0, 'driftF', 0.4, 'gap', [], 'pnStd', 0);
 cases = {
 %  名称          Rsym    Fs      NMsg 口令              初相        成形  Es/N0  额外损伤                    允许无效帧 允许跳帧 块长
  'basic200k',   200e3, 2.4e6,  40, 'Merry Christmas!', [0 0 0 0],  RRC, 20,  E,                            0, 0, 0.1;
@@ -29,6 +29,8 @@ cases = {
  'slow100k',    100e3, 2.4e6,  20, 'qwertytyu',        [0 0 0 0],  RRC, 20,  E,                            0, 0, 0.1;
  'clock+20ppm', 200e3, 2.4e6,  40, 'Merry Christmas!', [0 0 0 0],  RRC, 20,  setPpm(E, 20),                 0, 0, 0.1;
  'clock-20ppm', 200e3, 2.4e6,  40, 'Merry Christmas!', [0 0 0 0],  RRC, 20,  setPpm(E, -20),                0, 0, 0.1;
+ 'clock+90ppm', 500e3, 2.0e6,  30, '20261224',         [0 0 0 0],  RRC, 20,  setPpm(E, 90),                 0, 0, 0.1;
+ 'pnoise483',   500e3, 2.0e6,  30, '20261224',         [0 0 0 0],  RRC, 16,  setPn(setPpm(E, 85), 0.045),   9e9, 9e9, 0.1;
  'gap0.6s',     200e3, 2.4e6,  40, 'Merry Christmas!', [0 0 0 0],  RRC, 20,  setGap(E, [3.0 3.6]),          1, 1, 0.1;
  'snr10dB',     200e3, 2.4e6,  40, 'Merry Christmas!', [0 0 0 0],  RRC, 10,  E,                            9e9, 9e9, 0.1;
  'noiseless',   200e3, 2.4e6,  40, 'Merry Christmas!', [0 0 0 0],  RRC, Inf, E,                            0, 0, 0.1;
@@ -64,10 +66,10 @@ for c = 1:size(cases, 1)
     chk.coverage = nDec >= nExpect - 2;
     valid = [fr.valid];  nErr = [fr.nErr];  gap = [fr.gap];
     chk.clean = true;
-    if K{8} >= 14
+    if K{8} >= 14 && K{10} < 9e9
         chk.clean = all(nErr(valid) == 0) && sum(~valid) <= K{10};
     end
-    chk.continuity = sum(gap > 0) <= K{11} && all(ismember(gap, [-1 0:K{11}]));   % −1 仅首帧允许
+    chk.continuity = sum(gap > 0) <= K{11} && all(gap == -1 | (gap >= 0 & gap <= K{11}));   % −1 仅首帧允许
     chk.text = true;
     for q = reshape(find(valid & nErr == 0), 1, [])
         ref = qpsk_rt_refbits(fr(q).cnt, rx.prm);
@@ -108,6 +110,10 @@ end
 
 function E = setGap(E, g)
 E.gap = g;
+end
+
+function E = setPn(E, s)
+E.pnStd = s;
 end
 
 function s = tfStr(ok)

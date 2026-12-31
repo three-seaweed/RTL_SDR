@@ -4,19 +4,26 @@ function R = qpsk_rt_stream(x, Fs, opt)
 %   R = qpsk_rt_stream(x, Fs, opt)
 %
 % opt 字段（均可缺省）：.blkS 块长 s | .tacq 捕获缓存 s | .rs 已知符号率 | .msg 已知口令
-%   .beta / .span | .view 开显示窗口 | .pace 按实时节奏 pause（演示用）| .verbose 每帧打印分隔栏
+%   .beta / .span | .cma 开 7 抽头盲 CMA 均衡 | .fsOut 离线有理重采样目标 Fs [Hz]
+%   .view 开显示窗口 | .pace 按实时节奏 pause（演示用）| .verbose 每帧打印分隔栏
 %   .out 产出目录（'' = 不存盘）| .stopSec 提前停止 [s] | .lines / .specEvery 显示参数
 % R：.rx 最终状态 | .frames 全部帧 | .lines 显示行 | .tStep/.tView 每块耗时 s
 %    .acqWall 捕获完成墙钟 s | .firstFrameWall 首帧出现墙钟 s | .iFirstBlk 首帧所在块号 | .V 显示句柄 | .out 产出目录
 if nargin < 3, opt = struct(); end
 d = struct('blkS', 0.1, 'tacq', 0.5, 'rs', [], 'msg', '', 'beta', 0.5, 'span', 10, ...
-    'view', false, 'pace', false, 'verbose', false, 'out', '', 'stopSec', 0, 'lines', 600, 'specEvery', 3);
+    'cma', false, 'fsOut', [], 'view', false, 'pace', false, 'verbose', false, ...
+    'out', '', 'stopSec', 0, 'lines', 600, 'specEvery', 3);
 fn = fieldnames(d);
 for k = 1:numel(fn)
     if ~isfield(opt, fn{k}), opt.(fn{k}) = d.(fn{k}); end
 end
+if ~isempty(opt.fsOut) && abs(opt.fsOut - Fs) > 1e-3
+    [pR, qR] = rat(opt.fsOut / Fs, 1e-6);
+    x = resample(double(x(:)), pR, qR);
+    Fs = opt.fsOut;
+end
 P = struct('Rsym', opt.rs, 'Message', opt.msg, 'Beta', opt.beta, 'Span', opt.span, ...
-    'BlkS', opt.blkS, 'Tacq', opt.tacq, 'Verbose', opt.verbose);
+    'BlkS', opt.blkS, 'Tacq', opt.tacq, 'Verbose', opt.verbose, 'Cma', opt.cma);
 rx = qpsk_rt_init(Fs, P);
 setappdata(groot, 'qpsk_rt_stop', false);
 V = [];  frames = [];  lines = {};  tStep = [];  tView = [];

@@ -29,7 +29,10 @@ if numel(rx.sym) >= round(rx.P.TacqMax * rx.P.Rsym)
     rx.sym = complex(zeros(0,1));  rx.yPre = complex(zeros(0,1));  rx.mAbs = 0;  rx.kNext = 0;
     for p = 1:numel(rx.zp), rx.zp{p}(:) = 0;  rx.yTail{p} = zeros(0,1); end
     rx.firstBlk = true;  rx.nFull = 0;
-    rx.car.carry = complex(zeros(0,1));  rx.car.ok = false;
+    rx.car.carry = complex(zeros(0,1));  rx.car.sLeft = complex(zeros(0,1));
+    rx.car.ok = false;  rx.car.hasLast = false;
+    rx.tim.ok = false;  rx.tim.eps = 0;  rx.tim.phi0 = 0;
+    rx.cma.w = rx.cma.w0;  rx.cma.tail = complex(zeros(0,1));
     rx.calTries = 0;  rx.lastM0 = NaN;
     return
 end

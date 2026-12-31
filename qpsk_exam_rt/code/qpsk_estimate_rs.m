@@ -28,10 +28,22 @@ function [Rs, lineDb] = localSymRateLine(x, Fs, RsEst)
 p = abs(x).^2;  p = p - mean(p);
 nfft = 2^min(20, max(14, round(log2(numel(p)/8))));   % 段长 ≈ 总长/8，Welch 多段平均压连续谱
 [pxx, f] = qpsk_rt_psd(p, hann(nfft), nfft/2, nfft, Fs, 'onesided');   % 实时版：向量化 Welch
+% 1) 先在粗估值 ±25% 内找谱线（与静态版同口径，避免无噪声 400 kHz 二次谐波抢峰）
 sel = f > 0.75*RsEst & f < 1.25*RsEst;
 ps = pxx(sel);  fs = f(sel);
 [pm, im] = max(ps);
-lineDb = 10*log10(pm / median(ps));
+lineDb = 10*log10(pm / max(median(ps), eps));
 Rs = fs(im);
+% 2) 始终与全局最强离散谱线对比：深衰落（如 483 MHz t=5s，240 kHz 干扰线 23.6 dB，
+%    500 kHz 真谱线 28.4 dB）可能令粗估偏低且窗内出现弱杂线，若全局最强显著度 ≥ 20 dB
+%    且高出局部峰 ≥ 3 dB，采信全局峰。（不折半：RC 成形在 Rs/2 处也有强谱线！）
+selW = f >= 50e3 & f <= 0.45*Fs;
+psW = pxx(selW);  fsW = f(selW);
+[pmW, imW] = max(psW);
+medW = max(median(psW), eps);
+dbW = 10*log10(pmW / medW);
+if dbW >= 20 && dbW >= lineDb + 3
+    Rs = fsW(imW);  lineDb = dbW;
+end
 if lineDb < 6, Rs = RsEst; end
 end

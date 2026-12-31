@@ -32,13 +32,14 @@ S = struct('f', f, 'pdb', pdb, 'pdbS', pdbS, 'pdbS2', pdbS2);
 %% ---------- 底噪 / 占用带宽 / 谱中心 ----------
 edgeN = round(numel(f)/6);
 floorDb = median([pdbS(1:edgeN); pdbS(end-edgeN+1:end)]);
-S.floorDb = floorDb;
-inBand  = pdbS > floorDb + 6;
 % DC 尖峰防护：RTL 直流泄漏在 0 Hz 有窄尖峰，弱信号/无信号时会抢"最高谱线"。
 % 只从谱峰搜索中剔除 0 Hz 附近，不改动 inBand（带宽游走保持连续，
 % 信号中心贴近 0 Hz 时不受影响）。
 pdbM = pdbS;  pdbM(abs(f) <= 3e3) = -inf;
-[~, imax] = max(pdbM);                                 % 最高谱线为起点向两侧走
+[pkDb, imax] = max(pdbM);                              % 最高谱线为起点向两侧走
+floorDb = max(floorDb, pkDb - 35);                     % 无噪声旁瓣防护（有噪实测 SNR≤35 dB 不受影响）
+S.floorDb = floorDb;
+inBand  = pdbS > floorDb + 6;
 iL = imax; while iL > 1             && inBand(iL-1), iL = iL - 1; end
 iR = imax; while iR < numel(inBand) && inBand(iR+1), iR = iR + 1; end
 S.iL = iL;  S.iR = iR;  S.imax = imax;

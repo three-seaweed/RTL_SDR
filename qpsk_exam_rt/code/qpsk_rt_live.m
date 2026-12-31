@@ -9,12 +9,13 @@ function R = qpsk_rt_live(fc, varargin)
 %        且会把 480 MHz 带外干扰混叠到 -600 kHz 贴近信号带）
 %   'blkS' 处理块长 s（缺省 0.1 = 显示刷新 10 Hz）| 'msg' 已知口令（'' = 自动推断）
 %   'view' 开显示窗口（缺省 true；批处理/无桌面时自动关闭）
+%   'cma'  开启 7 抽头盲 CMA 均衡（缺省 false；对抗多径频选衰落）
 %   'out'  产出目录（缺省 results\rt_live_<fc>MHz_<时间戳>；'' = 不存盘）
 % 实时行为：采集与解调逐块交替进行（不解调整段再打印），每块新解出的帧立即打印
 %   分隔栏 + 报文行；无信号提示、电平提示与静态版一致。停止：显示窗口"停止"按钮
 %   或 Ctrl+C（批处理跑满 dur 自动结束）。
 opt = struct('gain', 20, 'ppm', 37, 'dur', 20, 'fs', 2e6, 'blkS', 0.1, 'msg', '', ...
-    'view', true, 'out', '*');
+    'view', true, 'cma', false, 'out', '*');
 for k = 1:2:numel(varargin)
     if ~isfield(opt, lower(varargin{k})), error('qpsk_rt_live: 未知参数 ''%s''', varargin{k}); end
     opt.(lower(varargin{k})) = varargin{k+1};
@@ -25,7 +26,7 @@ if strcmp(opt.out, '*')
 end
 
 frameLen = round(opt.blkS * opt.fs);
-rx = qpsk_rt_init(opt.fs, struct('Rsym', [], 'Message', opt.msg, 'BlkS', opt.blkS));
+rx = qpsk_rt_init(opt.fs, struct('Rsym', [], 'Message', opt.msg, 'BlkS', opt.blkS, 'Cma', opt.cma));
 fprintf('[rt-live] fc=%.4g MHz  Fs=%.4g  增益 %d dB  ppm=%d  时长 %g s  块长 %d 样本（%.0f ms）\n', ...
     fc/1e6, opt.fs, opt.gain, opt.ppm, opt.dur, frameLen, 1e3*opt.blkS);
 sdr = comm.SDRRTLReceiver( ...

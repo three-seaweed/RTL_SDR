@@ -27,55 +27,74 @@ end
 if ~F.ok, return; end
 if numel(fr) < L, F.pending = true;  return; end
 
-% ---- 相位校正 + QPSK 硬判决（π/4-Gray：角度 (θ−π/4)/(π/2) mod 4 → [00;01;11;10]）----
+% ---- 相位校正 + QPSK 硬判决（符号位直接等价于 π/4-Gray：[00;01;11;10]）----
 frRot = fr .* exp(-1j*phi);
-sIdx = mod(round((angle(frRot) - pi/4)/(pi/2)), 4);
-rb = reshape(gBits(sIdx+1, :).', [], 1);
+rb = reshape([imag(frRot) < 0, real(frRot) < 0].', [], 1);
 mL = prm.mL;  nMsg = prm.nMsg;  dW = prm.digitW;
 nPay = nMsg * mL * 7;
 pay = rb(2*Lb + (1:nPay));
 
 % ---- 解扰（自同步扰码 [1 1 1 0 1] 的 FIR 等价式，与 comm.Descrambler 逐位一致）----
 % x(k) = y(k) ⊕ y(k−1) ⊕ y(k−2) ⊕ y(k−4)；历史 y(0..−3) = 初相倒序。
-% 发端加扰状态可能逐帧变化（483 MHz 实收两态交替，疑为连续加扰不复位），定标的
-% 固定 icBest 每帧约一半概率把首行首字符解坏 → 不可打印 → 结构校验全灭。初相只
-% 影响前 4 bit，且 ic→pb(1:4) 为 GF(2) 可逆映射（16 种初相的首字符两两不同）→
-% 逐帧选"首字符 == 口令首字符"的初相（命中即唯一）；首 4 bit 本身误码无命中时，
-% 退回结构校验通过的初相，再退回定标 icBest。
-w7 = (2.^(6:-1:0)).';
+% 常量查表 + 先验 prm.icBest + 只解前 7 bit 校验首字符，避免每帧 16 次 de2bi/整帧解扰。
+persistent IC_TAB W7 DIG3 MSG_MAT MSG_NAME MSG_N MSG_DW
+if isempty(IC_TAB)
+    IC_TAB = [0 0 0 0; 0 0 0 1; 0 0 1 0; 0 0 1 1; 0 1 0 0; 0 1 0 1; 0 1 1 0; 0 1 1 1; ...
+              1 0 0 0; 1 0 0 1; 1 0 1 0; 1 0 1 1; 1 1 0 0; 1 1 0 1; 1 1 1 0; 1 1 1 1];
+    W7 = (2.^(6:-1:0)).';
+    DIG3 = reshape(sprintf('%03d\n', 0:999), 4, 1000);
+    MSG_NAME = '';  MSG_N = 0;  MSG_DW = 0;  MSG_MAT = '';
+end
 icUse = prm.icBest(:).';
-pb = localDescr([flip(icUse(:)); pay]);
 hit = false;
 if ~isempty(prm.msg)
-    for icTry = 0:15
-        icB = double(de2bi(icTry, 4, 'left-msb'));
-        pbT = localDescr([flip(icB(:)); pay]);
-        if pbT(1:7).' * w7 == double(prm.msg(1))
-            pb = pbT;  icUse = icB;  hit = true;  break   % 主判据：首字符命中即唯一
+    tChar = double(prm.msg(1));
+    pay7 = pay(1:7);
+    % 先试定标常用初相 prm.icBest，未命中再查其余 15 种（仅算 7 bit！）
+    icOrder = [icUse; IC_TAB];
+    for ii = 1:17
+        icB = icOrder(ii, :);
+        yy7 = [icB(4); icB(3); icB(2); icB(1); pay7];
+        pb7 = xor(xor(yy7(5:11), yy7(4:10)), xor(yy7(3:9), yy7(1:7)));
+        if pb7.' * W7 == tChar
+            icUse = icB;  hit = true;  break
         end
     end
 end
+pb = localDescr([flip(icUse(:)); pay]);
 if ~hit                                               % 退路：结构校验通过的初相
-    for icTry = 0:15
-        icB = double(de2bi(icTry, 4, 'left-msb'));
-        pbT = localDescr([flip(icB(:)); pay]);
-        txtT = reshape(char(reshape(pbT, 7, []).' * w7), 1, []);
+    for icTry = 1:16
+        icB = IC_TAB(icTry, :);
+        pbT = localDescr([icB(4); icB(3); icB(2); icB(1); pay]);
+        txtT = char(W7.' * reshape(pbT, 7, []));
         if localStruct(txtT, nMsg, mL, dW)
             pb = pbT;  icUse = icB;  break
         end
     end
 end
 F.ic = icUse;  F.pb = pb;  F.icHit = hit;             % pb/icHit：上层多帧投票合成用
-txt = reshape(pb, 7, []).' * w7;                      % 7 bit MSB 在前 → ASCII
-F.text = reshape(char(txt), 1, []);
+F.text = char(W7.' * reshape(pb, 7, []));             % 7 bit MSB 在前 → ASCII
 F.nBit = nPay;
+
+% ---- 零误码帧快路径（数学 100% 等价；有任一误 bit 即回退精确路径）----
+c1 = localDigits(F.text(mL-dW : mL-1));               % 首行编号
+if ~isempty(prm.msg) && dW == 3 && isfinite(c1)
+    if MSG_N ~= nMsg || MSG_DW ~= dW || ~strcmp(MSG_NAME, prm.msg)
+        MSG_NAME = prm.msg;  MSG_N = nMsg;  MSG_DW = dW;
+        MSG_MAT = repmat([prm.msg ' '].', 1, nMsg);
+    end
+    refText = reshape([MSG_MAT; DIG3(:, mod(c1 + (0:nMsg-1), 1000) + 1)], 1, []);
+    if isequal(F.text, refText)
+        F.valid = true;  F.cnt = c1;  F.nErr = 0;  F.ber = 0;  F.syms = frRot;
+        return
+    end
+end
 
 % ---- 结构校验：每条 mL 字符、换行在第 mL、编号前一个空格、编号全数字、其余可打印 ----
 F.valid = localStruct(F.text, nMsg, mL, dW);
 
 % ---- 编号候选 → 重建参考报文 → 取误码最小者（首行编号优先，BER=0 即提前退出）----
 pred = mod(prevCnt + nMsg, 10^dW);
-c1 = localDigits(F.text(mL-dW : mL-1));            % 首行编号
 c2 = localDigits(F.text(2*mL-dW : 2*mL-1)) - 1;    % 次行编号 − 1
 cand = [c1, pred, c2, pred + nMsg, pred - nMsg, pred + 2*nMsg, 0];
 cand = mod(cand(isfinite(cand)), 10^dW);

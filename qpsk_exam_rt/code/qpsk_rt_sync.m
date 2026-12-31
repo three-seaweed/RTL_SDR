@@ -13,7 +13,7 @@ function [rx, fr] = qpsk_rt_sync(rx)
 prm = rx.prm;  Lb = rx.Lb;  L = prm.frameSize;  w = 4;
 per = rx.perEst;  if isnan(per), per = L; end         % 帧周期（含帧间空闲符号）
 sym = rx.sym;  base = rx.symBase;  kLast = base + numel(sym) - 1;
-fr = [];
+fr = [];  frC = {};
 
 % ---- 1. 载荷到齐的等待帧：补解码 ----
 if ~isempty(rx.pend)
@@ -23,10 +23,11 @@ if ~isempty(rx.pend)
         F = qpsk_rt_frame(sym(m0-base+1 : m0-base+L), prm, rx.lastCnt);
         [rx, F] = localAccept(rx, F, m0, rx.pend(q,3), false);
         if ~F.valid, rx.locked = false;  rx.miss = 0; end   % 临时锁定的帧结构损坏：解锁重搜
-        fr = [fr, F]; %#ok<AGROW>
+        frC{end+1} = F; %#ok<AGROW>
     end
     rx.pend(done, :) = [];
     if ~isempty(rx.pend)
+        if ~isempty(frC), fr = [frC{:}]; end
         return                                  % 更早的帧还没到齐：本块到此为止
     end
 end
@@ -71,7 +72,10 @@ while true
             end
             if hit
                 rx = localLock(rx, F);
-                if ~isempty(F), fr = [fr, F]; end %#ok<AGROW>
+                if ~isempty(F)
+                    frC{end+1} = F; %#ok<AGROW>
+                    mFront = max(mFront, F.start + L);   % 解锁回开环时不得重复处理同一帧
+                end
                 continue
             end
         end
@@ -88,7 +92,10 @@ while true
             end
             if hit
                 rx = localLock(rx, F);
-                if ~isempty(F), fr = [fr, F]; end %#ok<AGROW>
+                if ~isempty(F)
+                    frC{end+1} = F; %#ok<AGROW>
+                    mFront = max(mFront, F.start + L);   % 解锁回开环时不得重复处理同一帧
+                end
                 continue
             end
         end
@@ -100,12 +107,10 @@ while true
             rx.locked = false;  rx.miss = 0;  rx.msg = 'lost lock: full search...';
         end
     else
-        % 开环全搜索：新区域内所有强峰（帧头必须完整落在缓冲内），按位置逐个试；
-        % 只有结构完好的帧才建立锁定（假峰偶然通过 13 位头校验时会被结构校验挡住）
+        % 开环全搜索：按时间升序逐个试强峰（避免捕获攒满的 0.5 s 内因最强峰靠后而跳过前面全部好帧）
         q = find(candStrong(1 : min(numel(ca), qi(kLast - Lb + 1))));
         q = q(b0 + q - 1 >= mFront);            % 只试搜索前沿之后的峰
-        [~, o] = sort(ca(q), 'descend');  q = q(o);
-        q = q(1:min(end, 20));                  % 每轮只试最强的 20 个峰（垃圾模式下限耗）
+        q = q(1:min(end, 20));                  % 每轮只试最靠前的 20 个峰（垃圾模式下限耗）
         hit = false;
         for qq = q(:).'
             [rx, F, hit] = localTry(rx, b0 + qq - 1, ca(qq), false);
@@ -114,7 +119,7 @@ while true
         if ~hit, break; end
         rx = localLock(rx, F);
         if ~isempty(F)
-            fr = [fr, F]; %#ok<AGROW>
+            frC{end+1} = F; %#ok<AGROW>
             mFront = F.start + L;                    % 无论有效与否，前沿跳过整帧（防止同峰重试/死循环）
         end
     end
@@ -134,17 +139,18 @@ if keepFrom > base
     rx.symBase = keepFrom;
 end
 
-% ---- 投票合成帧输出：有新投票且结构完好、误码比上次输出更少才输出（避免刷屏）----
-if rx.nVote >= 2 && rx.nVote > rx.voteBuilt
+% ---- 投票合成帧输出：仅在已确认逐帧复位编号模式下启用，且误码严格减少才输出 ----
+if rx.nVote >= 2 && rx.nVote > rx.voteBuilt && rx.voteNErr > 0
     rx.voteBuilt = rx.nVote;
     Fv = localVoteBuild(rx);
     if Fv.valid && Fv.nErr < rx.voteNErr
         rx.voteNErr = Fv.nErr;
         rx.stat.nVoted = rx.stat.nVoted + 1;
         rx.validSeen = true;
-        fr = [fr, Fv]; %#ok<AGROW>
+        frC{end+1} = Fv; %#ok<AGROW>
     end
 end
+if ~isempty(frC), fr = [frC{:}]; end
 end
 
 %% ---------- 建立锁定（只在结构完好的帧上） ----------
@@ -182,39 +188,29 @@ function [rx, F] = localAccept(rx, F, m0, h, resync)
 prm = rx.prm;  st = rx.stat;
 F.start = m0;  F.t = m0 / rx.P.Rsym;  F.h = h;  F.resync = resync;  F.idx = rx.nFr + 1;
 F.nMsg = prm.nMsg;  F.dW = prm.digitW;
-% 帧周期学习：帧间可有大段空闲，周期可远大于帧长（483 MHz 实收帧长 489、周期
-% 2988 符号）。相邻接受帧的起点差不可直接采信（漏帧→周期倍数、假帧→噪声值），
-% 取最近 100 个差值的众数（容差 ±2 覆盖定时估计的 ±1 抖动），计数 ≥3 才更新。
+% 帧周期学习：仅在缓冲未满或每 20 帧做一次 O(N log N) 众数更新，避免稳态逐帧 O(100²)
 if ~isnan(rx.lastM0)
     dP = m0 - rx.lastM0;
     if dP >= prm.frameSize
         rx.perList(end+1) = dP;
         if numel(rx.perList) > 100, rx.perList(1) = []; end
-        if numel(rx.perList) >= 3
-            dL = rx.perList;
-            bestCnt = 0;  bestV = rx.perEst;
-            for v = dL(:).'
-                cnt = sum(abs(dL - v) <= 2);
-                if cnt > bestCnt, bestCnt = cnt;  bestV = v; end
+        nP = numel(rx.perList);
+        if nP >= 3 && (nP <= 20 || mod(nP, 20) == 0)
+            dS = sort(rx.perList);
+            bestCnt = 0;  bestL = 1;  bestR = 1;  iL = 1;
+            for iR = 1:nP
+                while dS(iR) - dS(iL) > 4, iL = iL + 1; end
+                if iR - iL + 1 > bestCnt
+                    bestCnt = iR - iL + 1;  bestL = iL;  bestR = iR;
+                end
             end
             if bestCnt >= 3
-                rx.perEst = round(median(dL(abs(dL - bestV) <= 2)));
+                rx.perEst = round(median(dS(bestL:bestR)));
             end
         end
     end
 end
 rx.lastM0 = m0;
-% 多帧明文投票（同频干扰对策）：编号逐帧复位 ⇒ 各帧明文相同。开头两字符匹配口令的
-% 帧按质量 (1−2·BER)⁴ 加权投票累加——干净帧权重大，被干扰打坏的帧权重大幅衰减，
-% 干扰在多帧间相关（打坏相同位置）也被权重压制，合成后误码远低于任何单帧。
-if F.icHit && ~isempty(F.pb) && numel(F.pb) == numel(rx.vote) && ...
-        numel(prm.msg) >= 2 && strncmp(F.text, prm.msg, 2) && isfinite(F.ber)
-    wV = max(0, 1 - 2*F.ber)^4;
-    if wV > 0
-        rx.vote = rx.vote + wV * (2*F.pb(:) - 1);
-        rx.nVote = rx.nVote + 1;
-    end
-end
 % 编号连续性：发端计数器有两种形态——跨帧连续（每帧 +NMsg）或逐帧复位（每帧回到 0）。
 % 取模环上的实际前进量 adv（折到 ±500 内）：adv==NMsg 或 adv==0 都视为"没漏帧"（gap=0）；
 % adv 是 NMsg 整数倍且更大 → 中间漏了 adv/NMsg−1 帧；其余（负跳变/非整除）= 未知。
@@ -229,7 +225,21 @@ if ~isnan(F.cnt) && ~isnan(rx.lastCnt)
     end
 end
 F.gap = gap;
-F.cntMode = '+NMsg';  if ~isnan(F.cnt) && ~isnan(rx.lastCnt) && mod(F.cnt - rx.lastCnt, 10^prm.digitW) == 0, F.cntMode = 'reset'; end
+F.cntMode = '+NMsg';
+if ~isnan(F.cnt) && ~isnan(rx.lastCnt) && mod(F.cnt - rx.lastCnt, 10^prm.digitW) == 0
+    F.cntMode = 'reset';
+end
+% 多帧明文投票（同频干扰对策）：仅在编号逐帧复位（reset）模式下启用——跨帧递增
+% （+NMsg）模式下各帧编号不同，混投会人为制造假误码帧。
+if strcmp(F.cntMode, 'reset') && F.icHit && ~isempty(F.pb) && numel(F.pb) == numel(rx.vote) && ...
+        numel(prm.msg) >= 2 && strncmp(F.text, prm.msg, 2) && isfinite(F.ber)
+    wV = max(0, 1 - 2*F.ber)^4;
+    if wV > 0
+        rx.vote = rx.vote + wV * (2*F.pb(:) - 1);
+        rx.nVote = rx.nVote + 1;
+    end
+end
+F.pb = [];                                      % 仅投票使用，用后即清避免帧拼接反复拷贝
 rx.nFr = rx.nFr + 1;  st.nFr = st.nFr + 1;
 if ~F.valid
     st.nInvalid = st.nInvalid + 1;  rx.streak = 0;

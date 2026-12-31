@@ -23,7 +23,7 @@ function rx = qpsk_rt_init(Fs, P)
 %   → Barker 相关逐帧再同步 → 头校验/结构校验门限 → 解扰 → ASCII → BER
 if nargin < 2, P = struct(); end
 d = struct('Rsym', [], 'Beta', 0.5, 'Span', 10, 'BlkS', 0.1, 'Tacq', 0.5, 'TacqMax', 3, ...
-    'Message', '', 'Verbose', false);
+    'Message', '', 'Verbose', false, 'Cma', false);
 fn = fieldnames(d);
 for k = 1:numel(fn)
     if ~isfield(P, fn{k}), P.(fn{k}) = d.(fn{k}); end
@@ -42,10 +42,13 @@ rx.emaP = [];  rx.thrSig = 0;  rx.sigOn = true;  rx.sigPrev = true;
 rx.hFir = [];  rx.hp = {};  rx.zp = {};  rx.yTail = {};  rx.firstBlk = true;   % 多相匹配滤波
 rx.N = 0;  rx.d = 0;  rx.nFull = 0;
 rx.yPre = complex(zeros(0,1));  rx.mAbs = 0;  rx.kNext = 0;
-rx.tim = struct('phi0', 0, 'eps', 0, 'Ls', 0);
-rx.car = struct('theta', 0, 'w', 0, 'kEnd', 0, 'ok', false, ...
-    'carry', complex(zeros(0,1)), 'kCar', 0, 'kOut', 0, 'C', 0, 'Wa', 0, 'nFit', 0, 'fRes', NaN, ...
-    'thTail', zeros(0, 1), 'kTail', zeros(0, 1));
+rx.tim = struct('phi0', 0, 'eps', 0, 'Ls', 0, 'ok', false);
+rx.car = struct('w', 0, 'ok', false, 'hasLast', false, 'thLast', 0, ...
+    'carry', complex(zeros(0,1)), 'sLeft', complex(zeros(0,1)), ...
+    'kCar', 0, 'kOut', 0, 'Wcands', [17 65 257], 'bestW', 65, 'fRes', NaN);
+w0 = zeros(7, 1);  w0(4) = 1;
+rx.cma = struct('en', P.Cma, 'L', 7, 'B', 32, 'mu', 3e-3, 'w', w0, 'w0', w0, ...
+    'tail', complex(zeros(0,1)));
 rx.sym = complex(zeros(0,1));  rx.symBase = 1;
 rx.mDone = 0;                           % 相关峰已搜索到的绝对符号位置
 rx.pend = zeros(0, 3);                  % 等待载荷到齐的帧（绝对起点, 旋转索引）
